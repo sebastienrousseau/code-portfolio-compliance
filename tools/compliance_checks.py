@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com>
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """The 24 compliance checks: evidence gathered from a repository, the reasons a
 check does not apply, and one function per category of the matrix."""

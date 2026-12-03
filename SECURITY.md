@@ -1,4 +1,4 @@
-<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com> -->
+<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> -->
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 
 # Security Policy
@@ -11,7 +11,7 @@ about the small supply chain of its CI.
 
 The repository is private, so GitHub's private vulnerability reporting is not
 available. Report security issues by email to
-**<sebastian.rousseau@gmail.com>**. Do not open a public issue.
+[GitHub private reporting](https://github.com/sebastienrousseau/code-portfolio-compliance/security/advisories/new). Do not open a public issue.
 
 You will receive an acknowledgement within **72 hours**. A confirmed issue is
 fixed within **90 days** of the report, or sooner when a fix is

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com>
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """When completions, manpages and API checks apply: an argument-less server
 entry point, and a private package.json that only locks dev tooling."""

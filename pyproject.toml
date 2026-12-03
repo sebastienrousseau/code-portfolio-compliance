@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com>
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
 [project]
@@ -8,7 +8,7 @@ description = "Static audit of workspace repositories against the portfolio comp
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-authors = [{ name = "Sebastien Rousseau", email = "sebastian.rousseau@gmail.com" }]
+authors = [{ name = "Sebastien Rousseau", email = "sebastienrousseau@users.noreply.github.com" }]
 requires-python = ">=3.12"
 dependencies = []
 
