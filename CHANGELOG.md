@@ -9,6 +9,8 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-06
+
 ### Added
 
 - `suite_conformance/` holds the canonical
@@ -146,7 +148,8 @@ First versioned release of the audit tool, previously an unversioned script.
   with `--root` given. The default root is now resolved only when needed,
   and a missing workspace is a usage error that names `--root`.
 
-[Unreleased]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.5...HEAD
+[Unreleased]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.6...HEAD
+[0.0.6]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.2...v0.0.3
