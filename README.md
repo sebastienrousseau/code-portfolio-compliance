@@ -205,6 +205,12 @@ See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for methodology and full results.
   server, completions and manpages are `n/a`. Any other program, or an
   entry point that does not resolve to a package in the repository,
   keeps them.
+- **Suite conformance files.** `suite_conformance/` holds the canonical
+  copies of the two conformance test files every Python repository in the
+  suite (pain001, camt053 and their siblings) vendors.
+  `tools/suite_rollout.py` stamps them, checks that every vendored copy is
+  byte-identical, and copies them into a repository. See
+  [`docs/SUITE-CONFORMANCE.md`](docs/SUITE-CONFORMANCE.md).
 - **Safe rewrite queue.** A repository is queued for a README rewrite only
   when its working tree is clean and it is not embedded in another
   repository, a fork or vendored code. A profile is never queued.
@@ -266,6 +272,7 @@ make help    # list the targets
 make check   # lint, complexity, advisories, tests, package build
 make demo    # re-render .github/demo.gif (needs vhs)
 make audit   # audit the workspace into reports/
+make suite-check  # every vendored suite conformance copy is identical
 ```
 
 `make check` runs everything CI runs: ruff check and format, shellcheck,
@@ -295,6 +302,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 - [`docs/POLICIES.md`](docs/POLICIES.md): versioning, supported Python, report schema.
 - [`docs/COMPARISON.md`](docs/COMPARISON.md): why no comparison table exists.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md): how the one timing was taken.
+- [`docs/SUITE-CONFORMANCE.md`](docs/SUITE-CONFORMANCE.md): the canonical suite conformance files and their rollout.
 - [`CHANGELOG.md`](CHANGELOG.md): every change by release.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md), [`AGENTS.md`](AGENTS.md): how to change the tool.
 - [`~/Code/AGENTS.md`](https://github.com/sebastienrousseau/standards/blob/main/AGENTS.md): the matrix this tool checks.

@@ -11,8 +11,9 @@ SHELL := bash
 PY_FILES := $(wildcard tools/*.py scripts/*.py tests/*.py suite_conformance/*.py)
 MARKDOWNLINT ?= npx --yes markdownlint-cli2@0.24.0
 UV ?= uv run --locked --quiet
+SUITE_ROOT ?= $(HOME)/Code/Public
 
-.PHONY: help check lint readme-check complexity deps-audit test build demo audit baseline
+.PHONY: help check lint readme-check complexity deps-audit test build demo audit baseline suite-check
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -45,6 +46,9 @@ demo: ## Re-render .github/demo.gif from .github/demo.tape (needs vhs)
 
 audit: ## Audit the workspace and regenerate reports/ (never edit them by hand)
 	python3 tools/audit_compliance.py
+
+suite-check: ## Every vendored suite conformance copy under SUITE_ROOT matches suite_conformance/ (needs the workspace; not in CI)
+	$(UV) python tools/suite_rollout.py check $(SUITE_ROOT)
 
 baseline: ## Rewrite complexity-baseline.json after an offender shrinks
 	$(UV) python scripts/complexity_gate.py --write $(PY_FILES)

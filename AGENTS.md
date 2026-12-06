@@ -31,7 +31,13 @@ and where they are stricter they win.
 7. **Complexity stays within the ceilings.** `complexity-baseline.json` is
    empty and must stay so: new and changed code meets every ceiling, and
    `make complexity` fails otherwise.
-8. **Commits** are signed, signed off (`git commit -s`), conventional, and
+8. **The suite conformance files are edited here only.** The canonical
+   copies are in `suite_conformance/`; never edit a vendored
+   `tests/test_suite_conformance*.py` in a suite repository. Edit here,
+   restamp (`python3 tools/suite_rollout.py stamp`), run `make check`,
+   then roll out with `apply` and confirm with `make suite-check`
+   ([docs/SUITE-CONFORMANCE.md](docs/SUITE-CONFORMANCE.md)).
+9. **Commits** are signed, signed off (`git commit -s`), conventional, and
    carry an `Assisted-by:` trailer when an agent helped.
 
 ## The one command
@@ -42,6 +48,9 @@ make check
 
 It runs lint (ruff, shellcheck, markdownlint, the README template check),
 the complexity ratchet, pip-audit, pytest and `uv build`, as CI does.
+`make suite-check` compares every vendored suite conformance copy under
+`~/Code/Public` with the canonical one; it needs the workspace, so CI
+does not run it.
 
 ## Leave alone
 
