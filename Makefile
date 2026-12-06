@@ -8,7 +8,7 @@ SHELL := bash
 .SHELLFLAGS := -euo pipefail -c
 .DEFAULT_GOAL := help
 
-PY_FILES := $(wildcard tools/*.py scripts/*.py tests/*.py)
+PY_FILES := $(wildcard tools/*.py scripts/*.py tests/*.py suite_conformance/*.py)
 MARKDOWNLINT ?= npx --yes markdownlint-cli2@0.24.0
 UV ?= uv run --locked --quiet
 

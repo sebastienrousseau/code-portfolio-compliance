@@ -1,0 +1,13 @@
+# The canonical suite conformance files are vendored byte for byte into
+# repositories whose Python floor is 3.10 and which wrap at 79 columns, so
+# they are linted here as they are there. Their layout is black's, which
+# differs from ruff format on one construct, so ruff format leaves them
+# alone rather than change the bytes every suite repository pins.
+line-length = 79
+target-version = "py310"
+
+[lint]
+extend-select = ["E501"]
+
+[format]
+exclude = ["*.py"]
