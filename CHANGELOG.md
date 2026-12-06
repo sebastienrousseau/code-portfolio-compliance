@@ -9,6 +9,29 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-06
+
+### Added
+
+- `suite_conformance/` holds the canonical
+  `test_suite_conformance.py` and `test_suite_conformance_tooling.py`
+  that every Python repository in the suite vendors, as the
+  single source of truth. Their docstrings and the self-check's failure
+  message now name this repository and the tool, so both are restamped
+  and every vendored copy is rolled out again.
+- `tools/suite_rollout.py` with three commands: `stamp` writes each
+  canonical file's `CANONICAL_SHA256`; `check ROOT` reports, per
+  repository that vendors the files, whether each copy is identical,
+  drifted or missing, and exits 1 on drift; `apply REPO` copies both
+  files into `REPO/tests/`. `make suite-check` runs `check` against
+  `~/Code/Public`; it is not part of `make check`, as CI has no
+  workspace. `make check` now fails on a canonical file edited without
+  restamping. See [docs/SUITE-CONFORMANCE.md](docs/SUITE-CONFORMANCE.md).
+
+### Dependencies
+
+- ruff 0.17.5 to 0.17.6 (Dependabot #11).
+
 ## [0.0.5] - 2026-11-27
 
 ### Changed
@@ -125,7 +148,8 @@ First versioned release of the audit tool, previously an unversioned script.
   with `--root` given. The default root is now resolved only when needed,
   and a missing workspace is a usage error that names `--root`.
 
-[Unreleased]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.5...HEAD
+[Unreleased]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.6...HEAD
+[0.0.6]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.2...v0.0.3

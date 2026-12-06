@@ -20,6 +20,21 @@ reject something it does not today, or a fix to the reports.
 
 Never edit `reports/` by hand; regenerate it with `make audit`.
 
+## Changing the suite conformance files
+
+`suite_conformance/` holds the canonical copies of the conformance tests
+every Python suite repository vendors. Edit them here only, never a
+vendored copy:
+
+1. Edit the file, then run `python3 tools/suite_rollout.py stamp`;
+   `make check` fails on an edit that was not restamped.
+2. Record the change in `CHANGELOG.md`.
+3. Once merged, roll it out with `python3 tools/suite_rollout.py apply
+   <repo>` on each suite repository's release branch, and confirm with
+   `make suite-check`.
+
+See [docs/SUITE-CONFORMANCE.md](docs/SUITE-CONFORMANCE.md).
+
 ## Commits
 
 - Conventional commits: `<type>: <subject>`, at most 50 characters,
