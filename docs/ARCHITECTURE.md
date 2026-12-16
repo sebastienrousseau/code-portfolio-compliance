@@ -61,6 +61,7 @@ dependency order (`SIBLINGS`), so each module's own imports resolve from
 `make check` is the single gate and what CI runs: ruff, shellcheck,
 markdownlint and the README template check; the complexity ceilings
 (`scripts/complexity_gate.py`); pip-audit; pytest under the line coverage
-floor (`scripts/coverage_gate.py`, measured with `sys.monitoring`); and a
-package build. `make self-audit` runs the audit on this repository and
+floor (`scripts/coverage_gate.py`, measured with `sys.monitoring`); the
+API documentation of every module with pydoc (`scripts/api_docs.py`), which
+fails on an import error or warning; and a package build. `make self-audit` runs the audit on this repository and
 fails below the tier `.compliance.yml` declares.

@@ -13,12 +13,12 @@ MARKDOWNLINT ?= npx --yes markdownlint-cli2@0.24.0
 UV ?= uv run --locked --quiet
 SUITE_ROOT ?= $(HOME)/Code/Public
 
-.PHONY: help check lint readme-check complexity deps-audit test build demo audit self-audit baseline suite-check
+.PHONY: help check lint readme-check complexity deps-audit test api-docs build demo audit self-audit baseline suite-check
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
 
-check: lint complexity deps-audit test build ## The gate: lint, complexity, advisories, tests and a package build
+check: lint complexity deps-audit test api-docs build ## The gate: lint, complexity, advisories, tests, API docs and a package build
 
 lint: readme-check ## ruff check, ruff format --check, markdownlint and the README template check
 	$(UV) ruff check .
@@ -37,6 +37,9 @@ deps-audit: ## pip-audit the locked dependencies against known advisories
 
 test: ## pytest under the coverage gate: tools/ line coverage at or above its floor
 	$(UV) python scripts/coverage_gate.py -q
+
+api-docs: ## pydoc HTML for every module in tools/ and scripts/ into build/api/; fails on an import error or warning
+	$(UV) python scripts/api_docs.py build/api
 
 build: ## Build the sdist and wheel into dist/
 	uv build --quiet

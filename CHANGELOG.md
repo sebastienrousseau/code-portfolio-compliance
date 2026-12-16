@@ -54,6 +54,9 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
 - `make self-audit` (`scripts/self_audit.py`) runs the audit on this
   repository and fails while the candidate tier is below the tier
   `.compliance.yml` declares, listing the missing signals.
+- `make api-docs` (`scripts/api_docs.py`, part of `make check` and CI)
+  writes pydoc HTML for every module in `tools/` and `scripts/` into
+  `build/api/`, with an index, and fails on any import error or warning.
 - `.github/workflows/release.yml`: when a release is published, builds
   the sdist and the wheel from its tag and attaches them with a
   `SHA256SUMS` file (`gh release upload`). The tag, title and notes stay
@@ -87,9 +90,12 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   (markdownlint, the README template check, pip-audit), which the static
   audit reads. The self-audit moved from candidate L1 with 9 of 24
   signals to candidate L1 with 13 of 24: C1.L2, C4.L2, C7.L2 and C8.L2
-  now pass. C2.L2 (a deployed manual), C5.L2 (a container image) and
-  C6.L2 (API documentation) still fail; each needs a hosting decision or
-  a new dependency the owner has not approved.
+  now pass, and C6.L2 with the pydoc API docs below. C2.L2 (a deployed
+  manual) and C5.L2 (a container image) still fail.
+- C2.L3 and C6.L2 count `pydoc` in a workflow as an API documentation
+  build, beside rustdoc, Sphinx, MkDocs, TypeDoc and pkgsite: it is
+  Python's own (owner's decision, 2026-12-16). Over the workspace only
+  this repository moved (C6.L2, fail to pass).
 
 ### Fixed
 

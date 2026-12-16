@@ -7,7 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from checks_applicability import Applicability
-from checks_common import SKIP_DIRS, Check, Evidence, gate, read_text
+from checks_common import API_DOC_TOOLS, SKIP_DIRS, Check, Evidence, gate, read_text
 
 
 def _has_go_fuzz_targets(repo: Path) -> bool:
@@ -22,7 +22,7 @@ def ci_checks(ev: Evidence, na: Applicability) -> dict[str, Check]:
     tests = ev.in_workflows(" test", "test ", "pytest", "cargo test", "go test", "npm test", "vitest", "smoke")
     matrix = "matrix:" in ev.workflows and ev.in_workflows("os:", "toolchain", "rust:", "python-version", "node-version", "go-version")
     coverage = ev.in_workflows("coverage", "codecov", "coveralls", "tarpaulin", "llvm-cov")
-    api_docs = ev.in_workflows("rustdoc", "cargo doc", "sphinx", "mkdocs", "typedoc", "pkgsite")
+    api_docs = ev.in_workflows(*API_DOC_TOOLS)
     api_break = ev.in_workflows("semver-check", "cargo-semver", "griffe", "api-extractor", "apidiff", "gorelease")
     fuzz = (ev.is_dir("fuzz") or _has_go_fuzz_targets(ev.repo)) and ev.in_workflows("fuzz", "corpus")
     powerset = ev.in_workflows("powerset", "all-features", "feature matrix", "hack check")

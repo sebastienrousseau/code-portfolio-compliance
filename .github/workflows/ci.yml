@@ -57,5 +57,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: make test (pytest under the coverage gate)
         run: make test
+      - name: make api-docs (pydoc, fails on an import error or warning)
+        run: make api-docs
       - name: make build
         run: make build

@@ -10,3 +10,4 @@ pr/
 .pytest_cache/
 .complexipy_cache/
 dist/
+build/

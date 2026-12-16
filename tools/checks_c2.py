@@ -10,7 +10,7 @@ from datetime import date
 from pathlib import Path
 
 from checks_applicability import Applicability
-from checks_common import REQ, Check, Evidence, gate, paths_matching, read_text
+from checks_common import API_DOC_TOOLS, REQ, Check, Evidence, gate, paths_matching, read_text
 
 
 def documentation_checks(ev: Evidence, na: Applicability) -> dict[str, Check]:
@@ -22,7 +22,7 @@ def documentation_checks(ev: Evidence, na: Applicability) -> dict[str, Check]:
     migration_globs = ["MIGRATION*.md", "docs/*MIGRATION*.md", "doc/*MIGRATION*.md", "docs/migrating/*.md", "docs/migration/*.md"]
     migration = bool(paths_matching(ev.repo, migration_globs))
     link_check = ev.in_workflows("lychee", "linkcheck", "link-check", "markdown-link-check")
-    api_docs = ev.in_workflows("rustdoc", "cargo doc", "sphinx", "mkdocs", "typedoc", "pkgsite")
+    api_docs = ev.in_workflows(*API_DOC_TOOLS)
     strict_api_docs = api_docs and ev.in_workflows("warnings", "-d warnings", "deny(warnings)", "missing_docs")
     return {
         "C2.L1": Check(bool(ev.readme and source), "README + source/documentation surface"),

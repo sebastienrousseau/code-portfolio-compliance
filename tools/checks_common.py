@@ -93,6 +93,10 @@ def gate(evidence: str, *parts: tuple[bool, str]) -> Check:
 
 REQ = ""  # a gate part that is always applicable
 
+# Tools that build API documentation from the code, per ecosystem. pydoc is
+# Python's own: "API docs build cleanly" (C6.L2) needs no third-party tool.
+API_DOC_TOOLS = ("rustdoc", "cargo doc", "sphinx", "mkdocs", "typedoc", "pkgsite", "pydoc")
+
 
 @dataclass(frozen=True)
 class Evidence:
