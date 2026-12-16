@@ -63,6 +63,13 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   use, the pydoc API pages of `tools/`, an index and a `noindex` 404
   page. Every page carries `© <year> Sebastien Rousseau` linked to
   sebastienrousseau.com (`rel="author"`).
+- `.github/workflows/docs.yml`: on `main` only, builds the manual with
+  `make manual` and deploys it to Cloudflare Workers static assets at
+  `compliance.sebastienrousseau.com` through pipelines' `docs.yml`
+  (`type: static`, `build-command`, `host: cloudflare`). It is pinned to
+  the head of pipelines PR #44 (v0.0.7 before release) and moves to the
+  tag at release. It needs the owner's `CLOUDFLARE_API_TOKEN` and
+  `CLOUDFLARE_ACCOUNT_ID` secrets and the domain's route.
 - `.github/workflows/release.yml`: when a release is published, builds
   the sdist and the wheel from its tag and attaches them with a
   `SHA256SUMS` file (`gh release upload`). The tag, title and notes stay

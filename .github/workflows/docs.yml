@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Build the manual with `make manual` and deploy it to Cloudflare Workers
+# static assets at compliance.sebastienrousseau.com, through the owner's
+# reusable docs workflow. Runs only on main: it needs the
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets and the domain's
+# route, which the owner creates.
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  manual:
+    if: github.ref == 'refs/heads/main'
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@a81e875386081e24315a149bc1e3d1ab311b1116 # v0.0.7 (pre-release head; repin to the tag at release)
+    # The union of docs.yml's jobs; the Pages deploy itself is skipped
+    # with host: cloudflare.
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      pages: write
+    with:
+      type: static
+      build-command: make manual
+      output-directory: build/site
+      host: cloudflare
+      domain: compliance.sebastienrousseau.com
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

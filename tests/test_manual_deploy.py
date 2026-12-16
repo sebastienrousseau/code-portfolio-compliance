@@ -38,3 +38,7 @@ def test_a_manual_deployed_to_workers_counts(tmp_path, workflow):
 
 def test_a_workflow_naming_no_host_does_not(tmp_path):
     assert not c2_l2(documented(tmp_path, "jobs:\n  docs:\n    steps:\n      - run: make manual\n"))
+
+
+def test_this_repository_deploys_its_manual():
+    assert c2_l2(Path(__file__).resolve().parents[1])
