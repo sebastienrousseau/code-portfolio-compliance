@@ -129,6 +129,15 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   `n/a` in 23 (among them `standards` and the Python suite) and to pass
   in two (`oxml-cli`, `oxml-mcp`); no candidate tier moved.
 
+- Program detection skips every virtualenv, not only `.venv`: any
+  directory named `.venv*` or `venv`, or holding `pyvenv.cfg`. A
+  virtualenv's packages (`pip/__main__.py` and the like) were counted as
+  shipped programs, which kept the program-free reasons from applying.
+  `SKIP_DIRS` is now matched on the folders inside the repository only,
+  not on the path above it. Over the workspace one repository moved:
+  `pain001.github.io` (its `.venv-test`), where C3.L2, C5.L2 and C5.L3
+  went from fail to `n/a` and the candidate tier from L1 to L2.
+
 ### Dependencies
 
 - ruff 0.17.5 to 0.17.6 (Dependabot #11).

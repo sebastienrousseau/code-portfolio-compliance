@@ -6,6 +6,7 @@ package, no dependencies, no public API, no feature flags, or a profile."""
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass
 from itertools import chain
@@ -58,8 +59,18 @@ def is_program(path: Path) -> bool:
     return _is_go_main(path) or _is_rust_binary(path) or _declares_program(path)
 
 
+def is_virtualenv(directory: Path) -> bool:
+    """A Python virtualenv by name (.venv*, venv) or by the pyvenv.cfg every one holds."""
+    return directory.name.startswith(".venv") or directory.name == "venv" or (directory / "pyvenv.cfg").is_file()
+
+
 def source_files(repo: Path) -> list[Path]:
-    return [path for path in repo.rglob("*") if path.is_file() and not SKIP_DIRS.intersection(path.parts)]
+    """Every file under the repository, outside SKIP_DIRS and virtualenvs (whose packages ship nothing)."""
+    found: list[Path] = []
+    for current, dirs, files in os.walk(repo):
+        dirs[:] = [name for name in dirs if name not in SKIP_DIRS and not is_virtualenv(Path(current, name))]
+        found += [path for path in (Path(current, name) for name in files) if path.is_file()]
+    return found
 
 
 def shipped_programs(repo: Path, files: list[Path]) -> list[Path]:
