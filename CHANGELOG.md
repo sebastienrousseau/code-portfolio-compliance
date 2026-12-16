@@ -59,6 +59,12 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
 - `docs/ARCHITECTURE.md`: the modules, the data flow, the `Check` and
   `gate` data model, how the modules load under `python -I`, and the
   gates.
+- `.github/workflows/scorecard.yml`: OpenSSF Scorecard on `main` and
+  weekly, with `ossf/scorecard-action` v2.6.0 and
+  `github/codeql-action/upload-sarif` v4.39.5 pinned to the SHAs
+  sebastienrousseau/standards uses. Both actions are new to this
+  repository and await the owner's approval by name (standards
+  section 11).
 
 ### Changed
 
