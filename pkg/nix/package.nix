@@ -17,9 +17,11 @@ python3Packages.buildPythonApplication rec {
     hash = "@SDIST_SRI@";
   };
 
-  # The project pins its build backend exactly; build with nixpkgs' hatchling.
+  # The project pins its build backend exactly, newer than nixpkgs' may be;
+  # build with nixpkgs' hatchling.
   postPatch = ''
-    substituteInPlace pyproject.toml --replace-fail '"hatchling==' '"hatchling>='
+    sed -i 's/"hatchling==[^"]*"/"hatchling"/' pyproject.toml
+    grep -q '"hatchling"' pyproject.toml
   '';
 
   build-system = [ python3Packages.hatchling ];
