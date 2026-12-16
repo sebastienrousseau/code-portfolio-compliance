@@ -33,19 +33,21 @@ SHORT = "This section does not apply: an internal tool with one maintainer."
 POINTER = "# demo-mcp - Plan\n\nCovered by [demo - Plan](https://github.com/someone/demo/blob/main/docs/IMPLEMENTATION-PLAN.md).\n"
 
 
-def body(number: int, short: set[int], adr: bool) -> str:
+def body(number: int, short: set[int], adr: bool, plain: set[int] = frozenset()) -> str:
     if number in short:
         return SHORT
+    if number in plain:
+        return "Nothing yet."
     if number == 2:
         made = "| D1 | Keep the CLI | 2026-12-01 | [ADR 1](docs/adr/0001-cli.md) |" if adr else "| D1 | Keep the CLI | 2026-12-01 | none |"
         return f"### Open\n\nNone.\n\n### Made\n\n| ID | Decision | Date | Effect on the Plan |\n| --- | --- | --- | --- |\n{made}"
-    return f"Content of section {number}."
+    return f"Content of section {number}.\n\nMore detail."
 
 
-def plan_text(name="demo", as_of="2026-12-10", count=14, short=frozenset(), adr=False, order=None) -> str:
+def plan_text(name="demo", as_of="2026-12-10", count=14, short=frozenset(), adr=False, order=None, plain=frozenset()) -> str:
     head = f"# {name} - Plan\n\n<!-- a comment -->\n\n| Field | Value |\n| --- | --- |\n| Status | Accepted |\n| As of | {as_of} |\n\n"
     numbers = order or range(1, count + 1)
-    return head + "\n\n".join(f"## {n}. {SECTIONS[n - 1]}\n\n{body(n, short, adr)}" for n in numbers) + "\n"
+    return head + "\n\n".join(f"## {n}. {SECTIONS[n - 1]}\n\n{body(n, short, adr, plain)}" for n in numbers) + "\n"
 
 
 def repo_with(tmp_path: Path, text: str | None, name: str = "demo") -> Path:
@@ -125,25 +127,42 @@ def test_a_pointer_to_itself_fails(tmp_path):
     assert plan["issues"] == ["a pointer must name another repository's plan"]
 
 
-def test_an_incubator_may_shorten_the_optional_sections(tmp_path):
-    short = {3, 4, 5, 7, 8, 9, 12, 13, 14}
-    assert status(tmp_path, plan_text(short=short), criticality="incubator")["ok"]
+# Depth by criticality (decision D8), as scripts/check_plan.py in
+# sebastienrousseau/standards (_short_error): a section of one line or none
+# is short. An incubator may shorten any section but 1, 2, 6, 10 and 11, with
+# or without the template's wording; a standard or core plan may shorten a
+# section only to "This section does not apply: <reason>.".
+OPTIONAL = {3, 4, 5, 7, 8, 9, 12, 13, 14}
 
 
-def test_an_incubator_keeps_its_required_sections_in_full(tmp_path):
-    plan = status(tmp_path, plan_text(short={6, 11}), criticality="incubator")
-    assert plan["issues"] == ["section 6 is not in full (incubator)", "section 11 is not in full (incubator)"]
+@pytest.mark.parametrize("form", ["short", "plain"])
+def test_an_incubator_may_shorten_the_optional_sections(tmp_path, form):
+    assert status(tmp_path, plan_text(**{form: OPTIONAL}), criticality="incubator")["ok"]
 
 
-@pytest.mark.parametrize("criticality", ["standard", "unclassified"])
-def test_a_standard_plan_needs_every_section_in_full(tmp_path, criticality):
-    plan = status(tmp_path, plan_text(short={12}), criticality=criticality)
-    assert plan["issues"] == [f"section 12 is not in full ({criticality})"]
+@pytest.mark.parametrize("form", ["short", "plain"])
+def test_an_incubator_keeps_its_required_sections_in_full(tmp_path, form):
+    plan = status(tmp_path, plan_text(**{form: {6, 11}}), criticality="incubator")
+    assert plan["issues"] == ["section 6 is required in full, even for an incubator", "section 11 is required in full, even for an incubator"]
 
 
-def test_an_empty_section_fails_at_any_depth(tmp_path):
-    text = plan_text().replace("Content of section 13.", "")
-    assert status(tmp_path, text, criticality="incubator")["issues"] == ["section 13 is empty"]
+@pytest.mark.parametrize("criticality", ["standard", "core", "unclassified"])
+def test_a_standard_plan_may_mark_a_section_as_not_applying(tmp_path, criticality):
+    assert status(tmp_path, plan_text(short=OPTIONAL | {1, 2, 6, 10, 11}, adr=False), criticality=criticality)["issues"] == (
+        ["no ADR link (docs/adr/) in section 2's Made table (core)"] if criticality == "core" else []
+    )
+
+
+@pytest.mark.parametrize("criticality", ["standard", "core", "unclassified"])
+def test_a_standard_plan_may_not_shorten_an_applicable_section(tmp_path, criticality):
+    plan = status(tmp_path, plan_text(plain={12}, adr=True), criticality=criticality)
+    assert plan["issues"] == [f"section 12 has one line; a {criticality} plan writes every section"]
+
+
+def test_an_empty_section_is_short(tmp_path):
+    text = plan_text().replace("Content of section 13.\n\nMore detail.", "")
+    assert status(tmp_path / "incubator", text, criticality="incubator")["ok"]
+    assert status(tmp_path / "standard", text)["issues"] == ["section 13 has one line; a standard plan writes every section"]
 
 
 def test_a_core_plan_without_an_adr_link_fails(tmp_path):

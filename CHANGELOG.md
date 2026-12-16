@@ -31,9 +31,11 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   findings F5 and F12): `docs/IMPLEMENTATION-PLAN.md` must exist, be
   titled `<repository> - Plan`, carry the standards template's 14
   numbered sections in order, have an `As of` date within 30 days of the
-  audit, and be as deep as the declared criticality asks (`incubator`:
-  sections 1, 2, 6, 10 and 11 in full; `standard` or undeclared: all 14;
-  `core`: all 14 and a `docs/adr/` link in section 2's Made table). A
+  audit, and be as deep as the declared criticality asks, as standards'
+  `scripts/check_plan.py` does (an `incubator` may cut any section but
+  1, 2, 6, 10 and 11 to one line; `standard`, `core` or undeclared may
+  cut a section only to "This section does not apply: <reason>."; `core`
+  also needs a `docs/adr/` link in section 2's Made table). A
   family member may carry a pointer to its lead's plan instead. The check
   is reported, not scored: it moves no tier in this release. See
   [docs/PLAN-CHECK.md](docs/PLAN-CHECK.md). Over the workspace, 10 of 274

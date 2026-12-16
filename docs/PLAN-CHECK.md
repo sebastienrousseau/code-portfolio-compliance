@@ -27,15 +27,17 @@ later release.
 3. An `| As of | YYYY-MM-DD |` row in the header table, no more than 30
    days before the audit date (UTC), and not after it.
 4. Sections deep enough for the repository's criticality in
-   `.compliance.yml` (decision D8). A section is *in full* when it has
-   content other than the single line
-   `This section does not apply: <reason>.`; no section may be empty.
+   `.compliance.yml` (decision D8), as `scripts/check_plan.py` in
+   sebastienrousseau/standards checks them. A section of one line or none
+   is *short*.
 
-   | Criticality | Sections in full | The others |
-   | :--- | :--- | :--- |
-   | `incubator` | 1, 2, 6, 10 and 11 | in full or the one line |
-   | `standard`, or none declared | all 14 | none |
-   | `core` | all 14, and at least one link to a `docs/adr/` file in section 2's `### Made` table | none |
+   | Criticality | A short section is allowed |
+   | :--- | :--- |
+   | `incubator` | anywhere but sections 1, 2, 6, 10 and 11, with any wording |
+   | `standard`, `core`, or none declared | only as the template's `This section does not apply: <reason>.` |
+
+   A `core` plan also needs at least one link to a `docs/adr/` file in
+   section 2's `### Made` table.
 
 HTML comments (the template's instructions) are ignored.
 

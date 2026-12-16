@@ -54,8 +54,10 @@ PLAN_SECTIONS = (
 )
 EXPECTED_HEADINGS = tuple(f"{number}. {title}" for number, title in enumerate(PLAN_SECTIONS, 1))
 # D8: an incubator writes these in full and may cut the rest to one line;
-# every other criticality writes all 14 in full.
+# a standard or core plan cuts a section to one line only to say it does
+# not apply ("This section does not apply: <reason>.").
 INCUBATOR_FULL = {1, 2, 6, 10, 11}
+NOT_APPLICABLE = "This section does not apply:"
 FRESH_DAYS = 30
 
 HTML_COMMENT = re.compile(r"(?s)<!--.*?-->")
@@ -63,7 +65,6 @@ H1 = re.compile(r"(?m)^# (.+?)\s*$")
 H2 = re.compile(r"(?m)^## (.+?)\s*$")
 NUMBERED = re.compile(r"^\d+\. ")
 AS_OF = re.compile(r"(?m)^\|\s*As of\s*\|\s*([^|]*?)\s*\|")
-SHORT_FORM = re.compile(r"^This section does not apply: .+\.$")
 MADE_TABLE = re.compile(r"(?ms)^### Made\s*$(.*)")
 # A family member's pointer: no numbered sections, and a link whose text is
 # the lead's plan title and whose target is the lead's plan on GitHub.
@@ -84,16 +85,18 @@ def _section_issues(sections: dict[str, str]) -> list[str]:
     return issues
 
 
+def _short_issue(number: int, content: str, criticality: str) -> str:
+    """As _short_error in standards' scripts/check_plan.py: a section of one line or none is short."""
+    if len([line for line in content.splitlines() if line.strip()]) > 1:
+        return ""
+    if criticality == "incubator":
+        return f"section {number} is required in full, even for an incubator" if number in INCUBATOR_FULL else ""
+    return "" if NOT_APPLICABLE in content else f"section {number} has one line; a {criticality} plan writes every section"
+
+
 def _depth_issues(sections: dict[str, str], criticality: str) -> list[str]:
-    full = INCUBATOR_FULL if criticality == "incubator" else set(range(1, 15))
-    issues = []
-    for number, heading in enumerate(EXPECTED_HEADINGS, 1):
-        content = sections.get(heading)
-        if content == "":
-            issues.append(f"section {number} is empty")
-        elif content and number in full and SHORT_FORM.match(content):
-            issues.append(f"section {number} is not in full ({criticality})")
-    return issues
+    found = ((number, sections[heading]) for number, heading in enumerate(EXPECTED_HEADINGS, 1) if heading in sections)
+    return [issue for number, content in found if (issue := _short_issue(number, content, criticality))]
 
 
 def _as_of(text: str, today: date) -> tuple[str | None, bool, list[str]]:
