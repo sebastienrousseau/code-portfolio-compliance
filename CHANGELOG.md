@@ -28,6 +28,19 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   workspace. `make check` now fails on a canonical file edited without
   restamping. See [docs/SUITE-CONFORMANCE.md](docs/SUITE-CONFORMANCE.md).
 
+### Changed
+
+- C7.L2 also requires every call to a `sebastienrousseau/pipelines`
+  reusable workflow to be pinned to a full 40-character commit SHA with
+  its release in a comment (`@<sha> # v0.0.6`), as decision D4 sets: a
+  ref such as `@main`, `@v0.0.6`, a bare SHA or a SHA commented `# main`
+  fails the check. A repository that calls no pipelines workflow is
+  unaffected. The check's evidence string now reads "lockfile + advisory
+  audit CI + pipelines calls pinned to a SHA". Measured over the
+  workspace, C7.L2 moved to fail in 21 repositories (20 from pass, and
+  `corral-sync` from `n/a`), all of which call pipelines at an unpinned
+  or `# main` ref; candidate tier moved in one, `cloudcdn.pro` (L3 to L1).
+
 ### Fixed
 
 - C5.L2 no longer fails a repository whose only packaging is a container
