@@ -57,6 +57,12 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
 - `make api-docs` (`scripts/api_docs.py`, part of `make check` and CI)
   writes pydoc HTML for every module in `tools/` and `scripts/` into
   `build/api/`, with an index, and fails on any import error or warning.
+- `make manual` (`scripts/build_manual.py`, part of `make check`) builds
+  the static manual into `build/site/`: every `docs/*.md` page converted
+  to HTML by a standard-library converter for the Markdown these docs
+  use, the pydoc API pages of `tools/`, an index and a `noindex` 404
+  page. Every page carries `© <year> Sebastien Rousseau` linked to
+  sebastienrousseau.com (`rel="author"`).
 - `.github/workflows/release.yml`: when a release is published, builds
   the sdist and the wheel from its tag and attaches them with a
   `SHA256SUMS` file (`gh release upload`). The tag, title and notes stay

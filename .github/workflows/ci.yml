@@ -59,5 +59,7 @@ jobs:
         run: make test
       - name: make api-docs (pydoc, fails on an import error or warning)
         run: make api-docs
+      - name: make manual (the static manual, standard library only)
+        run: make manual
       - name: make build
         run: make build

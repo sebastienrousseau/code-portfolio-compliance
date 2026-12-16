@@ -63,5 +63,7 @@ markdownlint and the README template check; the complexity ceilings
 (`scripts/complexity_gate.py`); pip-audit; pytest under the line coverage
 floor (`scripts/coverage_gate.py`, measured with `sys.monitoring`); the
 API documentation of every module with pydoc (`scripts/api_docs.py`), which
-fails on an import error or warning; and a package build. `make self-audit` runs the audit on this repository and
+fails on an import error or warning; the static manual
+(`scripts/build_manual.py`: `docs/*.md` to HTML, the API pages and a 404
+page, standard library only); and a package build. `make self-audit` runs the audit on this repository and
 fails below the tier `.compliance.yml` declares.

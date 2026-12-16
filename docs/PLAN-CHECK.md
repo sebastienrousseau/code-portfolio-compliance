@@ -29,7 +29,7 @@ later release.
 4. Sections deep enough for the repository's criticality in
    `.compliance.yml` (decision D8), as `scripts/check_plan.py` in
    sebastienrousseau/standards checks them. A section of one line or none
-   is *short*.
+   is short.
 
    | Criticality | A short section is allowed |
    | :--- | :--- |

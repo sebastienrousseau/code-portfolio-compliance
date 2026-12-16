@@ -289,7 +289,8 @@ make self-audit   # this repository reaches the tier it declares
 markdownlint, this README against the template, the complexity ratchet,
 pip-audit of the locked dev tools, pytest under a line coverage floor
 (`scripts/coverage_gate.py`, no third-party coverage tool), the pydoc API
-documentation (`make api-docs`, into `build/api/`), and `uv build`. Functions must
+documentation (`make api-docs`, into `build/api/`), the manual (`make
+manual`, into `build/site/`), and `uv build`. Functions must
 stay within cyclomatic 10, cognitive 15, Halstead difficulty 30 and 60
 lines, and files within 500 lines. Every function is within every ceiling,
 so `complexity-baseline.json` is empty; the gate fails on any new
