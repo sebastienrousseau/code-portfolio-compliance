@@ -74,8 +74,7 @@ uv tool install ~/Code/Private/Python/code-portfolio-compliance
 ```
 
 The installed command cannot find the workspace from its install location,
-so pass `--root ~/Code --output <dir>`. The repository is private and not
-published to PyPI.
+so pass `--root ~/Code --output <dir>`. The tool is not published to PyPI.
 
 ---
 
