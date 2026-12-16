@@ -30,11 +30,11 @@ jobs:
           persist-credentials: false
           show-progress: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - name: make lint
+      - name: make lint (ruff, shellcheck, markdownlint, README template check)
         run: make lint
       - name: make complexity
         run: make complexity
-      - name: make deps-audit
+      - name: make deps-audit (pip-audit)
         run: make deps-audit
 
   test:

@@ -72,6 +72,15 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   workspace, C7.L2 moved to fail in 21 repositories (20 from pass, and
   `corral-sync` from `n/a`), all of which call pipelines at an unpinned
   or `# main` ref; candidate tier moved in one, `cloudcdn.pro` (L3 to L1).
+- `.compliance.yml` declares `tier: L2` (standards plan item P0.9): the
+  repository is public. Criticality stays `incubator`. The CI step names
+  now say which checks `make lint` and `make deps-audit` run
+  (markdownlint, the README template check, pip-audit), which the static
+  audit reads. The self-audit moved from candidate L1 with 9 of 24
+  signals to candidate L1 with 13 of 24: C1.L2, C4.L2, C7.L2 and C8.L2
+  now pass. C2.L2 (a deployed manual), C5.L2 (a container image) and
+  C6.L2 (API documentation) still fail; each needs a hosting decision or
+  a new dependency the owner has not approved.
 
 ### Fixed
 
