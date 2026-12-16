@@ -52,6 +52,10 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
 - `make self-audit` (`scripts/self_audit.py`) runs the audit on this
   repository and fails while the candidate tier is below the tier
   `.compliance.yml` declares, listing the missing signals.
+- `.github/workflows/release.yml`: when a release is published, builds
+  the sdist and the wheel from its tag and attaches them with a
+  `SHA256SUMS` file (`gh release upload`). The tag, title and notes stay
+  the maintainer's.
 
 ### Changed
 
