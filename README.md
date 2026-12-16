@@ -315,6 +315,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): modules, data flow and the check data model.
 - [`docs/POLICIES.md`](docs/POLICIES.md): versioning, supported Python, report schema.
+- [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md): every dependency, its pin, and the owner's approvals.
 - [`docs/COMPARISON.md`](docs/COMPARISON.md): why no comparison table exists.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md): how the one timing was taken.
 - [`docs/SUITE-CONFORMANCE.md`](docs/SUITE-CONFORMANCE.md): the canonical suite conformance files and their rollout.

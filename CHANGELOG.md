@@ -65,8 +65,9 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   weekly, with `ossf/scorecard-action` v2.6.0 and
   `github/codeql-action/upload-sarif` v4.39.5 pinned to the SHAs
   sebastienrousseau/standards uses. Both actions are new to this
-  repository and await the owner's approval by name (standards
-  section 11).
+  repository; the owner approved both by name on 2026-12-16, as
+  recorded in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md), the new
+  dependency inventory.
 
 ### Changed
 
