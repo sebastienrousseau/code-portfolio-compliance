@@ -24,6 +24,10 @@ dependency. A new one needs the owner's approval by name, recorded here
 | `astral-sh/setup-uv` | GitHub Action | `36300bab3f61b84e19f32b6bd26b7897f3c7e951` (v10.4.2) | `ci.yml`, `release.yml` |
 | `ossf/scorecard-action` | GitHub Action | `23f22cd43608bae7a1f1fa2603d7314dee9538a5` (v2.6.0) | `scorecard.yml` |
 | `github/codeql-action/upload-sarif` | GitHub Action | `915412ff23e8b7659517e607487dbeae018f2934` (v4.39.5) | `scorecard.yml` |
+| `cachix/install-nix-action` | GitHub Action | `f0447bf06aa65bf41cbcb8dc59be1676534b620c` (v32.1.1) | `ci.yml` (packages-nix) |
+| `fedora:44` | container image | `sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e` | `ci.yml` (packages-linux) |
+| `archlinux:latest` | container image | `sha256:375a401bb3c6376b37f40b6dfa25067db37ec78d0b7af67ae6315f43a0184a9d` | `ci.yml` (packages-linux) |
+| nixpkgs | package set (CI only) | `0dc498bfe49baeb18b0f9891e800b53bb2603193` (nixos-26.05) | `ci.yml` (packages-nix) |
 | `sebastienrousseau/pipelines` `docs.yml` | reusable workflow (the owner's) | `a81e875386081e24315a149bc1e3d1ab311b1116` (v0.0.7 pre-release head) | `docs.yml` |
 
 ## Approvals
@@ -53,3 +57,14 @@ dependency. A new one needs the owner's approval by name, recorded here
 - **What it adds:** one reusable workflow, which in turn runs the actions
   pipelines pins (checkout, upload-pages-artifact, download-artifact and
   wrangler at its locked version). The Python lockfile gains no package.
+
+### 2026-12-16: distribution packages (D16)
+
+- **Decided:** the owner chose `pkg/` distribution packages for C5.L2
+  ("pkg/ packages"), modelled on sebastienrousseau/standards, reusing only
+  the actions and images standards already pins, at the same pins.
+- **What it adds:** CI only. `cachix/install-nix-action`, the `fedora:44`
+  and `archlinux` images and the pinned nixpkgs build and install the
+  packages; the runners' own `apt` and Homebrew install the others. The
+  Python lockfile gains no package, and the packages depend only on
+  Python 3.12 or later and git.

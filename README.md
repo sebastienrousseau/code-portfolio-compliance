@@ -76,6 +76,12 @@ uv tool install ~/Code/Private/Python/code-portfolio-compliance
 The installed command cannot find the workspace from its install location,
 so pass `--root ~/Code --output <dir>`. The tool is not published to PyPI.
 
+The repository also carries recipes for a `.deb`, an `.rpm`, an Arch
+`PKGBUILD`, a Homebrew formula and a Nix expression, built and installed
+in CI; [docs/packaging.md](docs/packaging.md) lists them.
+[Repology](https://repology.org/project/code-portfolio-compliance/versions)
+tracks where it is packaged.
+
 ---
 
 ## Requirements
@@ -316,6 +322,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): modules, data flow and the check data model.
 - [`docs/POLICIES.md`](docs/POLICIES.md): versioning, supported Python, report schema.
 - [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md): every dependency, its pin, and the owner's approvals.
+- [`docs/packaging.md`](docs/packaging.md): the install contract and the distribution package recipes.
 - [`docs/COMPARISON.md`](docs/COMPARISON.md): why no comparison table exists.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md): how the one timing was taken.
 - [`docs/SUITE-CONFORMANCE.md`](docs/SUITE-CONFORMANCE.md): the canonical suite conformance files and their rollout.

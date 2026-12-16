@@ -1,0 +1,13 @@
+pkgbase = code-portfolio-compliance
+	pkgdesc = Audit repositories against the portfolio compliance matrix
+	pkgver = @VERSION@
+	pkgrel = 1
+	url = https://github.com/sebastienrousseau/code-portfolio-compliance
+	arch = any
+	license = MIT OR Apache-2.0
+	depends = python
+	depends = git
+	source = @TARBALL@::@URL@
+	sha256sums = @SHA256@
+
+pkgname = code-portfolio-compliance

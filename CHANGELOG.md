@@ -63,6 +63,17 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   use, the pydoc API pages of `tools/`, an index and a `noindex` 404
   page. Every page carries `© <year> Sebastien Rousseau` linked to
   sebastienrousseau.com (`rel="author"`).
+- Distribution packages (D16): `pkg/` holds a Debian `control`, an RPM
+  spec, an Arch `PKGBUILD` and `.SRCINFO`, a Homebrew formula and a Nix
+  expression for the `audit-compliance` command. `make install` installs
+  one standard-library zipapp of the audit's modules
+  (`scripts/build_zipapp.py`); `make pkg` packs it with the licences as
+  a reproducible tarball and renders the recipes against it
+  (`scripts/pkg.py`, from sebastienrousseau/standards). CI builds and
+  installs every package (`packages-linux`, `packages-brew`,
+  `packages-nix`), with the actions and images standards pins.
+  `docs/packaging.md` describes them; the README links Repology. The
+  self-audit's C5.L2 moves from fail to n/a, and its tier from L1 to L2.
 - `.github/workflows/docs.yml`: on `main` only, builds the manual with
   `make manual` and deploys it to Cloudflare Workers static assets at
   `compliance.sebastienrousseau.com` through pipelines' `docs.yml`
