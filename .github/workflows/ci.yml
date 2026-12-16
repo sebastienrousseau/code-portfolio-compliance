@@ -55,7 +55,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python }}
-      - name: make test
+      - name: make test (pytest under the coverage gate)
         run: make test
       - name: make build
         run: make build

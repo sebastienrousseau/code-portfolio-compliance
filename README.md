@@ -282,15 +282,20 @@ make check   # lint, complexity, advisories, tests, package build
 make demo    # re-render .github/demo.gif (needs vhs)
 make audit   # audit the workspace into reports/
 make suite-check  # every vendored suite conformance copy is identical
+make self-audit   # this repository reaches the tier it declares
 ```
 
 `make check` runs everything CI runs: ruff check and format, shellcheck,
 markdownlint, this README against the template, the complexity ratchet,
-pip-audit of the locked dev tools, pytest, and `uv build`. Functions must
+pip-audit of the locked dev tools, pytest under a line coverage floor
+(`scripts/coverage_gate.py`, no third-party coverage tool), and
+`uv build`. Functions must
 stay within cyclomatic 10, cognitive 15, Halstead difficulty 30 and 60
 lines, and files within 500 lines. Every function is within every ceiling,
 so `complexity-baseline.json` is empty; the gate fails on any new
-offender.
+offender. `make self-audit` runs the audit on this repository and fails
+below the tier `.compliance.yml` declares (L2); it is not part of
+`make check` until the audit finds the repository at L2.
 
 ---
 

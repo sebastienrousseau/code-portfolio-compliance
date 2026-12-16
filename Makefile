@@ -13,7 +13,7 @@ MARKDOWNLINT ?= npx --yes markdownlint-cli2@0.24.0
 UV ?= uv run --locked --quiet
 SUITE_ROOT ?= $(HOME)/Code/Public
 
-.PHONY: help check lint readme-check complexity deps-audit test build demo audit baseline suite-check
+.PHONY: help check lint readme-check complexity deps-audit test build demo audit self-audit baseline suite-check
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -35,8 +35,8 @@ complexity: ## Per-function ceilings against complexity-baseline.json
 deps-audit: ## pip-audit the locked dependencies against known advisories
 	uv export --locked --quiet --no-hashes --no-emit-project --format requirements-txt | uvx --quiet pip-audit@2.10.1 --strict -r /dev/stdin
 
-test: ## pytest
-	$(UV) pytest -q
+test: ## pytest under the coverage gate: tools/ line coverage at or above its floor
+	$(UV) python scripts/coverage_gate.py -q
 
 build: ## Build the sdist and wheel into dist/
 	uv build --quiet
@@ -46,6 +46,9 @@ demo: ## Re-render .github/demo.gif from .github/demo.tape (needs vhs)
 
 audit: ## Audit the workspace and regenerate reports/ (never edit them by hand)
 	python3 tools/audit_compliance.py
+
+self-audit: ## The audit run on this repository; fails below the tier .compliance.yml declares (not in check yet)
+	$(UV) python scripts/self_audit.py
 
 suite-check: ## Every vendored suite conformance copy under SUITE_ROOT matches suite_conformance/ (needs the workspace; not in CI)
 	$(UV) python tools/suite_rollout.py check $(SUITE_ROOT)

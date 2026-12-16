@@ -44,6 +44,14 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   repository in `audit.json` gains a `plan` object, and the Markdown
   summary counts the plans that pass and are present. No field was
   removed, renamed or retyped.
+- `make test` runs pytest under a line coverage floor of 94% for
+  `tools/` (`scripts/coverage_gate.py`). Lines are recorded with
+  `sys.monitoring` (Python 3.12 and later), so no coverage package is
+  added; code run in a subprocess is not counted. Measured on adding it:
+  94.4%.
+- `make self-audit` (`scripts/self_audit.py`) runs the audit on this
+  repository and fails while the candidate tier is below the tier
+  `.compliance.yml` declares, listing the missing signals.
 
 ### Changed
 
