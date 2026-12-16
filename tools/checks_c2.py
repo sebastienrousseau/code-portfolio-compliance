@@ -12,12 +12,16 @@ from pathlib import Path
 from checks_applicability import Applicability
 from checks_common import API_DOC_TOOLS, REQ, Check, Evidence, gate, paths_matching, read_text
 
+MANUAL_DEPLOY = ("pages", "mkdocs", "mdbook", "sphinx", "docusaurus", "vitepress", "hugo", "host: cloudflare", "wrangler")
+
 
 def documentation_checks(ev: Evidence, na: Applicability) -> dict[str, Check]:
     source = ev.exists("src", "lib", "cmd", "app", "scripts", "Cargo.toml", "pyproject.toml", "package.json", "go.mod", "action.yml", "action.yaml")
     docs_dir = ev.is_dir("docs") or ev.is_dir("doc")
     architecture = ev.exists("ARCHITECTURE.md", "docs/ARCHITECTURE.md", "doc/ARCHITECTURE.md")
-    manual_deploy = docs_dir and ev.in_workflows("pages", "mkdocs", "mdbook", "sphinx", "docusaurus", "vitepress", "hugo")
+    # Websites run on Cloudflare Workers static assets (the owner's rule), so
+    # a Workers deploy, direct or through pipelines' docs.yml, counts.
+    manual_deploy = docs_dir and ev.in_workflows(*MANUAL_DEPLOY)
     adr = any(ev.is_dir(name) for name in ("docs/adr", "docs/adrs", "doc/adr"))
     migration_globs = ["MIGRATION*.md", "docs/*MIGRATION*.md", "doc/*MIGRATION*.md", "docs/migrating/*.md", "docs/migration/*.md"]
     migration = bool(paths_matching(ev.repo, migration_globs))

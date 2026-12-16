@@ -102,6 +102,12 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   build, beside rustdoc, Sphinx, MkDocs, TypeDoc and pkgsite: it is
   Python's own (owner's decision, 2026-12-16). Over the workspace only
   this repository moved (C6.L2, fail to pass).
+- C2.L2 counts a manual deployed to Cloudflare Workers static assets,
+  the portfolio's host for websites: a workflow naming `host: cloudflare`
+  (pipelines' `docs.yml`) or `wrangler` now meets "deployed manual CI",
+  beside GitHub Pages and the site generators. Over the workspace C2.L2
+  moved from fail to pass in three repositories (`frontmatter-gen.github.io`,
+  `nucleusflow.github.io`, `crypto-service`); no tier moved.
 
 ### Fixed
 
