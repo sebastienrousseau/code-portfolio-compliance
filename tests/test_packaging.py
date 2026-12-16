@@ -65,3 +65,31 @@ def test_a_container_beside_a_project_that_is_not_a_package_has_nothing_to_track
     repo = container_only(tmp_path)
     (repo / "pyproject.toml").write_text('[project]\nname = "demo"\n\n[tool.uv]\npackage = false\n')
     assert c5_l2(repo).not_applicable == "container images are not distro packages"
+
+
+CLI_PACKAGES = "a command-line tool shipped as distribution packages; a container image applies to services"
+
+
+def cli_with_packaging(path: Path) -> Path:
+    (path / "pyproject.toml").write_text('[project]\nname = "demo"\n\n[project.scripts]\ndemo = "demo.cli:main"\n')
+    (path / "pkg" / "deb").mkdir(parents=True)
+    return path
+
+
+def test_a_cli_shipped_by_packaging_generators_needs_no_container(tmp_path):
+    repo = cli_with_packaging(tmp_path)
+    (repo / "README.md").write_text("[![Packaging status](https://repology.org/badge/vertical-allrepos/demo.svg)](https://repology.org/project/demo)\n")
+    check = c5_l2(repo)
+    assert check.not_applicable == CLI_PACKAGES
+
+
+def test_a_cli_shipped_by_packaging_generators_still_needs_repology(tmp_path):
+    check = c5_l2(cli_with_packaging(tmp_path))
+    assert (check.ok, check.not_applicable) == (False, "")
+
+
+def test_a_cli_without_packaging_generators_still_needs_a_container(tmp_path):
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "demo"\n\n[project.scripts]\ndemo = "demo.cli:main"\n')
+    (tmp_path / "README.md").write_text("https://repology.org/project/demo\n")
+    check = c5_l2(tmp_path)
+    assert (check.ok, check.not_applicable) == (False, "")

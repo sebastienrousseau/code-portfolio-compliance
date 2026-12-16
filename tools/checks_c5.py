@@ -12,6 +12,9 @@ from checks_common import Check, Evidence, gate
 # a packaging directory, a package manifest with a public API or a publish
 # step keeps Repology required.
 CONTAINER_ONLY = "container images are not distro packages"
+# "Container image (if applicable)": a command-line tool shipped through
+# packaging generators (pkg/ or packaging/) needs no image; services do.
+CLI_PACKAGES = "a command-line tool shipped as distribution packages; a container image applies to services"
 PUBLISH_TERMS = (
     "cargo publish",
     "npm publish",
@@ -47,6 +50,6 @@ def packaging_checks(ev: Evidence, na: Applicability) -> dict[str, Check]:
     repology = ("repology" in ev.text, _repology_reason(ev, container, pkg, na))
     return {
         "C5.L1": Check(True, "source or native registry packaging allowed"),
-        "C5.L2": gate("container packaging + Repology tracking", (container, na.package), repology),
+        "C5.L2": gate("container packaging + Repology tracking", (container, na.package or (CLI_PACKAGES if pkg else "")), repology),
         "C5.L3": gate("pkg/packaging generators + reproducibility CI", (pkg, na.package), (reproducible, na.package)),
     }

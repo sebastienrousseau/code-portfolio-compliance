@@ -104,6 +104,12 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   `private/`), C5.L2 moved from fail to `n/a` in eight: `oss-fuzz` and the
   seven container-only `*dev` images (`godev`, `javadev`, `kotlindev`,
   `llamadev`, `pythondev`, `rustdev`, `swiftdev`); no candidate tier moved.
+- C5.L2's container part is `n/a` ("a command-line tool shipped as
+  distribution packages; a container image applies to services") when
+  the repository has a `pkg/` or `packaging/` generator directory: the
+  matrix asks for a container image only if applicable. Repology tracking
+  stays required. No workspace repository moved: the one it would apply
+  to, `standards`, has no Repology link yet.
 - C4.L3 counts `actions/attest-build-provenance` (and
   `slsa-github-generator`) in a workflow as SLSA evidence: it writes an
   in-toto statement with the SLSA provenance predicate. The static
