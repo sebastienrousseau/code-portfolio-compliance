@@ -27,6 +27,9 @@ def load(path: Path) -> object:
     """Import a module from its file, under its own name, with every warning an error."""
     spec = importlib.util.spec_from_file_location(path.stem, path)
     module = importlib.util.module_from_spec(spec)
+    # pydoc lists a function only when inspect.getmodule finds its module in
+    # sys.modules (Python 3.12 documents no function otherwise).
+    sys.modules[path.stem] = module
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         spec.loader.exec_module(module)
