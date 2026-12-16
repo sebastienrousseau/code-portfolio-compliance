@@ -56,6 +56,9 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   the sdist and the wheel from its tag and attaches them with a
   `SHA256SUMS` file (`gh release upload`). The tag, title and notes stay
   the maintainer's.
+- `docs/ARCHITECTURE.md`: the modules, the data flow, the `Check` and
+  `gate` data model, how the modules load under `python -I`, and the
+  gates.
 
 ### Changed
 
