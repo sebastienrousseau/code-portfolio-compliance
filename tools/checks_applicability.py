@@ -25,6 +25,7 @@ class Applicability:
     api: str = ""
     powerset: str = ""
     profile: str = ""
+    static: str = ""
 
 
 # Programs are looked for anywhere in the tree (workspace members ship
@@ -150,7 +151,26 @@ def _cli_reasons(repo: Path, files: list[Path], has_manifest: bool, is_action: b
     reasons = _program_reasons(not programs and (has_manifest or is_action), tooling_only)
     if programs and argumentless_entry_points(programs):
         reasons["cli"] = "no entry point parses arguments (no argument parser in its package): no options to complete or generate a manpage from"
+    if interpreted_only(programs):
+        reasons["static"] = INTERPRETED
     return reasons
+
+
+# A static binary is a compiled-language artefact (AGENTS.md section 6: no
+# Rust or Unix convention where the language has its own). Programs that are
+# all Python console scripts, __main__ modules or Node bins (a container
+# running one aside) ship a wheel, zipapp or package instead.
+INTERPRETED = "an interpreted program has no static binary; its distro-agnostic artefact is the wheel, zipapp or package"
+# At least one must be declared in a manifest (a console script or a bin);
+# a lone __main__.py is too often a dev script to stand for the product.
+DECLARED_INTERPRETED = {"pyproject.toml", "package.json"}
+INTERPRETED_PROGRAMS = {*DECLARED_INTERPRETED, "__main__.py"}
+CONTAINER_FILES = {"Dockerfile", "Containerfile"}
+
+
+def interpreted_only(programs: list[Path]) -> bool:
+    names = {path.name for path in programs}
+    return bool(names & DECLARED_INTERPRETED) and names <= INTERPRETED_PROGRAMS | CONTAINER_FILES
 
 
 # uv's own switch for a project that is not a package: no build, no API.

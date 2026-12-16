@@ -104,6 +104,17 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   `private/`), C5.L2 moved from fail to `n/a` in eight: `oss-fuzz` and the
   seven container-only `*dev` images (`godev`, `javadev`, `kotlindev`,
   `llamadev`, `pythondev`, `rustdev`, `swiftdev`); no candidate tier moved.
+- C4.L3 counts `actions/attest-build-provenance` (and
+  `slsa-github-generator`) in a workflow as SLSA evidence: it writes an
+  in-toto statement with the SLSA provenance predicate. The static
+  binary part is `n/a` ("an interpreted program has no static binary;
+  its distro-agnostic artefact is the wheel, zipapp or package") when
+  every shipped program is a Python console script, a `__main__.py` or a
+  Node bin (a container running one aside) and at least one is declared
+  in `pyproject.toml` or `package.json`; signing, SLSA and an SBOM stay
+  required. Over the 274 workspace repositories C4.L3 moved from fail to
+  `n/a` in 23 (among them `standards` and the Python suite) and to pass
+  in two (`oxml-cli`, `oxml-mcp`); no candidate tier moved.
 
 ### Dependencies
 

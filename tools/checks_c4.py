@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from checks_applicability import Applicability
-from checks_common import Check, Evidence, git_output, has_any_term
+from checks_common import REQ, Check, Evidence, gate, git_output, has_any_term
 
 
 def release_checks(ev: Evidence, na: Applicability) -> dict[str, Check]:
@@ -15,10 +15,12 @@ def release_checks(ev: Evidence, na: Applicability) -> dict[str, Check]:
     binaries = ev.in_workflows("upload-artifact", "upload-release-asset", "gh release", "release-action")
     static = ev.anywhere("musl", "static binary", "static binaries")
     signed = ev.anywhere("cosign", "signed tag", "git tag -s", "sigstore")
-    slsa = "slsa" in ev.workflows or "slsa" in ev.text
+    # attest-build-provenance writes an in-toto statement with the SLSA
+    # provenance predicate (slsa.dev/provenance).
+    slsa = "slsa" in ev.workflows or "slsa" in ev.text or ev.in_workflows("attest-build-provenance")
     sbom = ev.anywhere("sbom", "syft", "cyclonedx", "spdx-json")
     return {
         "C4.L1": Check(bool(tags and changelog), "local tags + changelog"),
         "C4.L2": Check(bool(release and binaries), "release workflow + binary artifacts"),
-        "C4.L3": Check(bool(static and signed and slsa and sbom), "static binaries + signing + SLSA + SBOM"),
+        "C4.L3": gate("static binaries + signing + SLSA + SBOM", (static, na.static), (signed, REQ), (slsa, REQ), (sbom, REQ)),
     }
