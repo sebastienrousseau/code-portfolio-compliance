@@ -23,7 +23,21 @@ requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-only-include = ["tools/audit_compliance.py", "tools/compliance_checks.py", "tools/compliance_report.py"]
+only-include = [
+  "tools/audit_compliance.py",
+  "tools/checks_common.py",
+  "tools/checks_applicability.py",
+  "tools/checks_c1.py",
+  "tools/checks_c2.py",
+  "tools/checks_c3.py",
+  "tools/checks_c4.py",
+  "tools/checks_c5.py",
+  "tools/checks_c6.py",
+  "tools/checks_c7.py",
+  "tools/checks_c8.py",
+  "tools/compliance_checks.py",
+  "tools/compliance_report.py",
+]
 sources = ["tools"]
 
 [tool.ruff]

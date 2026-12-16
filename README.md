@@ -116,7 +116,9 @@ Everything lives in this repository.
 | Component | Purpose | Use case |
 | :--- | :--- | :--- |
 | [`tools/audit_compliance.py`](tools/audit_compliance.py) | Discovers repositories, reads declarations and the README template, runs the command line | Portfolio audit (`~/Code/AGENTS.md` §8) |
-| [`tools/compliance_checks.py`](tools/compliance_checks.py) | Evaluates the 24 signals: evidence, not-applicable reasons, one function per category | Called by the audit |
+| [`tools/compliance_checks.py`](tools/compliance_checks.py) | Evaluates the 24 signals, one category module at a time | Called by the audit |
+| [`tools/checks_c1.py`](tools/checks_c1.py) ... [`tools/checks_c8.py`](tools/checks_c8.py) | One module per matrix category, each returning its L1, L2 and L3 checks | Called by `compliance_checks.py` |
+| [`tools/checks_common.py`](tools/checks_common.py), [`tools/checks_applicability.py`](tools/checks_applicability.py) | The evidence read from a repository, and the reasons a check is `n/a` | Called by the category modules |
 | [`tools/compliance_report.py`](tools/compliance_report.py) | Writes the JSON, CSV, rewrite queue and Markdown reports | Called by the audit |
 | [`scripts/complexity_gate.py`](scripts/complexity_gate.py) | Enforces the per-function complexity ceilings against `complexity-baseline.json` | `make complexity`, CI |
 | [`scripts/readme_check.py`](scripts/readme_check.py) | Runs the audit's own README template check on this README | `make readme-check`, CI |
