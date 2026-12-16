@@ -28,6 +28,21 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   workspace. `make check` now fails on a canonical file edited without
   restamping. See [docs/SUITE-CONFORMANCE.md](docs/SUITE-CONFORMANCE.md).
 
+### Fixed
+
+- C5.L2 no longer fails a repository whose only packaging is a container
+  image for lacking Repology tracking: Repology tracks distro and registry
+  packages, not images. The Repology part is `n/a` ("container images are
+  not distro packages") when the repository has a `Dockerfile` or
+  `Containerfile` and no other packaging: no `pkg/`, `packaging/`,
+  `debian/`, `PKGBUILD`, `flake.nix`, `snap/` or `flatpak/`, no package
+  manifest with a public API, and no publish step (`cargo publish`,
+  `npm publish`, `twine upload`, `goreleaser` and others) in a workflow.
+  Measured over the workspace (274 repositories under `public/` and
+  `private/`), C5.L2 moved from fail to `n/a` in eight: `oss-fuzz` and the
+  seven container-only `*dev` images (`godev`, `javadev`, `kotlindev`,
+  `llamadev`, `pythondev`, `rustdev`, `swiftdev`); no candidate tier moved.
+
 ### Dependencies
 
 - ruff 0.17.5 to 0.17.6 (Dependabot #11).
