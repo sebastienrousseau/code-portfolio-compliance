@@ -18,8 +18,8 @@ change.
 
 ## Report schema
 
-`audit.json` carries `schema_version`, currently **2**. Any removal, rename
-or type change of a field raises it.
+`audit.json` carries `schema_version`, currently **3**. Any removal, rename
+or type change of a field raises it, and so does a new field.
 
 ## Dev tool versions
 

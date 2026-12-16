@@ -213,6 +213,13 @@ See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for methodology and full results.
   `tools/suite_rollout.py` stamps them, checks that every vendored copy is
   byte-identical, and copies them into a repository. See
   [`docs/SUITE-CONFORMANCE.md`](docs/SUITE-CONFORMANCE.md).
+- **Implementation plan, advisory.** Each repository's
+  `docs/IMPLEMENTATION-PLAN.md` is checked under C2 against the standards
+  template: its `<repository> - Plan` title, its 14 sections in order, an
+  `As of` date within 30 days, and depth by declared criticality. A family
+  member may carry a pointer to its lead's plan instead. The result is the
+  `plan` object in `audit.json`; it moves no score or tier yet. See
+  [`docs/PLAN-CHECK.md`](docs/PLAN-CHECK.md).
 - **Safe rewrite queue.** A repository is queued for a README rewrite only
   when its working tree is clean and it is not embedded in another
   repository, a fork or vendored code. A profile is never queued.
@@ -305,6 +312,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 - [`docs/COMPARISON.md`](docs/COMPARISON.md): why no comparison table exists.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md): how the one timing was taken.
 - [`docs/SUITE-CONFORMANCE.md`](docs/SUITE-CONFORMANCE.md): the canonical suite conformance files and their rollout.
+- [`docs/PLAN-CHECK.md`](docs/PLAN-CHECK.md): the advisory implementation plan check and the pointer format.
 - [`CHANGELOG.md`](CHANGELOG.md): every change by release.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md), [`AGENTS.md`](AGENTS.md): how to change the tool.
 - [`~/Code/AGENTS.md`](https://github.com/sebastienrousseau/standards/blob/main/AGENTS.md): the matrix this tool checks.
@@ -316,7 +324,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 Versions move by 0.0.1 a release (`v0.0.1`, `v0.0.2`, …). What other tools
 depend on is the report format, so:
 
-- **`audit.json`** carries `schema_version` (currently 2). Removing or
+- **`audit.json`** carries `schema_version` (currently 3). Removing or
   renaming a field, or changing a value's type, raises it and is listed as
   breaking in the CHANGELOG.
 - **A signal that changes what it accepts** is listed under **Changed**,

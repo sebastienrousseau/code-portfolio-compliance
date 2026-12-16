@@ -10,7 +10,7 @@ from pathlib import Path
 
 from checks_applicability import applicability, profile_reason
 from checks_c1 import identity_checks
-from checks_c2 import documentation_checks
+from checks_c2 import documentation_checks, plan_status
 from checks_c3 import build_checks
 from checks_c4 import release_checks
 from checks_c5 import packaging_checks
@@ -29,6 +29,7 @@ __all__ = [
     "has_any_term",
     "has_terms",
     "paths_matching",
+    "plan_status",
     "profile_reason",
     "read_text",
 ]

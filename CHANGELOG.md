@@ -27,6 +27,23 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   `~/Code/Public`; it is not part of `make check`, as CI has no
   workspace. `make check` now fails on a canonical file edited without
   restamping. See [docs/SUITE-CONFORMANCE.md](docs/SUITE-CONFORMANCE.md).
+- An advisory implementation plan check under C2 (decisions D5 and D8;
+  findings F5 and F12): `docs/IMPLEMENTATION-PLAN.md` must exist, be
+  titled `<repository> - Plan`, carry the standards template's 14
+  numbered sections in order, have an `As of` date within 30 days of the
+  audit, and be as deep as the declared criticality asks (`incubator`:
+  sections 1, 2, 6, 10 and 11 in full; `standard` or undeclared: all 14;
+  `core`: all 14 and a `docs/adr/` link in section 2's Made table). A
+  family member may carry a pointer to its lead's plan instead. The check
+  is reported, not scored: it moves no tier in this release. See
+  [docs/PLAN-CHECK.md](docs/PLAN-CHECK.md). Over the workspace, 10 of 274
+  repositories have a plan and none passes yet (nine use the older
+  template; `kyberlib` lacks only an ADR link).
+- **Report schema 3** (breaking by the policy in
+  [docs/POLICIES.md](docs/POLICIES.md), additive in fact): each
+  repository in `audit.json` gains a `plan` object, and the Markdown
+  summary counts the plans that pass and are present. No field was
+  removed, renamed or retyped.
 
 ### Changed
 

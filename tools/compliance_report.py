@@ -59,7 +59,7 @@ def needs_rewrite(result: dict[str, object]) -> bool:
 
 def write_json(results: list[dict[str, object]], output: Path, root: Path, generated: str) -> None:
     payload = {
-        "schema_version": 2,
+        "schema_version": 3,
         "generated_at": generated,
         "workspace": str(root),
         "method": "static conservative signals; CI execution and business criticality require verification",
@@ -97,6 +97,8 @@ def summary_lines(results: list[dict[str, object]], queue: list[str]) -> list[st
     dirty = sum(bool(result["dirty"]) for result in results)
     excluded = sum(bool(result["embedded"] or result["fork_or_vendor"]) for result in results)
     target_counts = Counter(str(result["target_tier"]) for result in results)
+    plans = [result.get("plan", {}) for result in results]
+    plans_ok, plans_present = sum(bool(plan.get("ok")) for plan in plans), sum(bool(plan.get("present")) for plan in plans)
     return [
         "## Summary",
         "",
@@ -105,6 +107,7 @@ def summary_lines(results: list[dict[str, object]], queue: list[str]) -> list[st
         f"- Safe README rewrite queue: **{len(queue)}**",
         f"- Dirty repositories: **{dirty}**",
         f"- Embedded/fork/vendor repositories excluded from automatic rewrites: **{excluded}**",
+        f"- Implementation plans (C2, advisory): **{plans_ok}** pass, **{plans_present}** present, of **{len(results)}**",
         "",
         "### Target tiers",
         "",

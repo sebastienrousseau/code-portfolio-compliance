@@ -17,6 +17,7 @@ import os
 import re
 import sys
 from collections.abc import Iterable
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 
@@ -249,7 +250,7 @@ def missing_signals(checks: dict[str, Check], target: str) -> list[str]:
     return [f"{key} ({check.evidence})" for key, check in checks.items() if int(key[-1]) <= level and not check.ok and not check.not_applicable]
 
 
-def audit_repository(repo: Path, root: Path, repo_set: set[Path]) -> dict[str, object]:
+def audit_repository(repo: Path, root: Path, repo_set: set[Path], today: date | None = None) -> dict[str, object]:
     relative = repo.relative_to(root).as_posix()
     checks = checks_for(repo, corpus(repo))
     target, criticality, owner = parse_declaration(repo, relative)
@@ -270,6 +271,7 @@ def audit_repository(repo: Path, root: Path, repo_set: set[Path]) -> dict[str, o
         "missing_target_signals": missing_signals(checks, target),
         "checks": {key: ("n/a" if check.not_applicable else check.ok) for key, check in checks.items()},
         "not_applicable": {key: check.not_applicable for key, check in checks.items() if check.not_applicable},
+        "plan": _checks.plan_status(repo, criticality, today or datetime.now(UTC).date()),
     }
 
 
