@@ -31,6 +31,19 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: make build
         run: make build
+      # The pkg/ recipes download the package tarball from this release,
+      # and each recipe is rendered against it: attach both.
+      - name: make pkg, and the package tarball and recipes
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${TAG#v}"
+          make pkg SDIST="dist/code_portfolio_compliance-${version}.tar.gz"
+          cp "build/pkg/code-portfolio-compliance-${version}-unix.tar.gz" dist/
+          cp build/pkg/aur/PKGBUILD dist/PKGBUILD
+          cp build/pkg/aur/.SRCINFO dist/SRCINFO
+          cp build/pkg/brew/code-portfolio-compliance.rb build/pkg/rpm/code-portfolio-compliance.spec dist/
+          cp build/pkg/nix/package.nix dist/code-portfolio-compliance.nix
       - name: Write SHA256SUMS
         working-directory: dist
         run: sha256sum -- * > SHA256SUMS

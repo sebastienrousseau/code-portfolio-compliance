@@ -9,7 +9,7 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
 
 ## [Unreleased]
 
-## [0.0.6] - 2026-12-06
+## [0.0.6] - 2026-12-17
 
 ### Added
 
@@ -82,9 +82,12 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
   tag at release. It needs the owner's `CLOUDFLARE_API_TOKEN` and
   `CLOUDFLARE_ACCOUNT_ID` secrets and the domain's route.
 - `.github/workflows/release.yml`: when a release is published, builds
-  the sdist and the wheel from its tag and attaches them with a
-  `SHA256SUMS` file (`gh release upload`). The tag, title and notes stay
-  the maintainer's.
+  the sdist and the wheel from its tag, and with `make pkg` the package
+  tarball the `pkg/` recipes download and the rendered recipes
+  (`PKGBUILD`, `SRCINFO`, the Homebrew formula, the rpm spec and the Nix
+  expression), and attaches them with a `SHA256SUMS` file
+  (`gh release upload`). The tag, title and notes stay the
+  maintainer's.
 - `docs/ARCHITECTURE.md`: the modules, the data flow, the `Check` and
   `gate` data model, how the modules load under `python -I`, and the
   gates.
