@@ -9,6 +9,15 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
 
 ## [Unreleased]
 
+### Added
+
+- Fuzzing for the text the audit reads from other repositories: the
+  `.compliance.yml` declaration parser (now `declaration_from_text`, a
+  pure function) and the README template checks. `make fuzz-atheris` runs
+  Atheris on `fuzz/targets.py`; `make test` replays the committed corpus
+  (`fuzz/corpus/`) without it. 300,000 runs found no failure. Clears
+  Scorecard's Fuzzing alert.
+
 ### Changed
 
 - The manual's deploy pins pipelines v0.0.8 (`bc5f32f`), which serves
