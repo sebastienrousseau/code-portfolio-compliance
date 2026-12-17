@@ -13,7 +13,7 @@ MARKDOWNLINT ?= npx --yes markdownlint-cli2@0.24.0
 UV ?= uv run --locked --quiet
 SUITE_ROOT ?= $(HOME)/Code/Public
 
-.PHONY: help check lint readme-check complexity deps-audit test api-docs manual build zipapp install uninstall pkg demo audit self-audit baseline suite-check
+.PHONY: help check lint readme-check complexity deps-audit test fuzz-atheris api-docs manual build zipapp install uninstall pkg demo audit self-audit baseline suite-check
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -37,6 +37,11 @@ deps-audit: ## pip-audit the locked dependencies against known advisories
 
 test: ## pytest under the coverage gate: tools/ line coverage at or above its floor
 	$(UV) python scripts/coverage_gate.py -q
+
+FUZZ_RUNS ?= 200000
+fuzz-atheris: ## Coverage-guided fuzzing of fuzz/targets.py with Atheris 3.1.0 (Linux x86-64, Python 3.12-3.14); the corpus replays in make test
+	rm -rf build/corpus && mkdir -p build && cp -R fuzz/corpus build/corpus
+	$(UV) --with atheris==3.1.0 python fuzz/fuzz_atheris.py -runs=$(FUZZ_RUNS) build/corpus
 
 api-docs: ## pydoc HTML for every module in tools/ and scripts/ into build/api/; fails on an import error or warning
 	$(UV) python scripts/api_docs.py build/api

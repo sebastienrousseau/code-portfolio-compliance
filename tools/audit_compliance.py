@@ -135,7 +135,11 @@ def infer_ecosystem(repo: Path) -> str:
 
 
 def parse_declaration(repo: Path, relative: str) -> tuple[str, str, str]:
-    declaration = read_text(repo / ".compliance.yml", 32_000)
+    return declaration_from_text(read_text(repo / ".compliance.yml", 32_000), relative)
+
+
+def declaration_from_text(declaration: str, relative: str) -> tuple[str, str, str]:
+    """Tier, criticality and owner from a `.compliance.yml` text, with defaults."""
     values: dict[str, str] = {}
     for key in ("tier", "criticality", "owner"):
         match = re.search(rf"(?m)^\s*{key}\s*:\s*['\"]?([^#'\"\n]+)", declaration)

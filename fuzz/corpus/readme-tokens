@@ -1,0 +1,6 @@
+<h1 align="center">{x}</h1>
+```
+{{ NOT_A_VAR }}
+```
+`{{INLINE}}`
+{{PROJECT_NAME}}
