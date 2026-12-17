@@ -28,7 +28,7 @@ dependency. A new one needs the owner's approval by name, recorded here
 | `fedora:44` | container image | `sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e` | `ci.yml` (packages-linux) |
 | `archlinux:latest` | container image | `sha256:375a401bb3c6376b37f40b6dfa25067db37ec78d0b7af67ae6315f43a0184a9d` | `ci.yml` (packages-linux) |
 | nixpkgs | package set (CI only) | `0dc498bfe49baeb18b0f9891e800b53bb2603193` (nixos-26.05) | `ci.yml` (packages-nix) |
-| `sebastienrousseau/pipelines` `docs.yml` | reusable workflow (the owner's) | `45443f2297d42ff09ed0b1be4ecad4e17eb947e2` (v0.0.7) | `docs.yml` |
+| `sebastienrousseau/pipelines` `docs.yml` | reusable workflow (the owner's) | `bc5f32fbf640915cb3fb56a9cf907f308f80fcc6` (v0.0.8) | `docs.yml` |
 
 ## Approvals
 
@@ -50,9 +50,9 @@ dependency. A new one needs the owner's approval by name, recorded here
 - **Decided:** the owner chose to deploy the manual to Cloudflare Workers
   static assets ("Workers, prepared"), through the owner's own reusable
   workflow `sebastienrousseau/pipelines/.github/workflows/docs.yml`.
-- **Pin:** `45443f2297d42ff09ed0b1be4ecad4e17eb947e2`, the commit of the pipelines v0.0.7 tag (released
+- **Pin:** `bc5f32fbf640915cb3fb56a9cf907f308f80fcc6`, the commit of the pipelines v0.0.8 tag (released
   2026-12-17), which has the `build-command` input this repository
-  needs.
+  needs and writes the site's Content-Security-Policy.
 - **What it adds:** one reusable workflow, which in turn runs the actions
   pipelines pins (checkout, upload-pages-artifact, download-artifact and
   wrangler at its locked version). The Python lockfile gains no package.

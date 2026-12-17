@@ -9,6 +9,12 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
 
 ## [Unreleased]
 
+### Changed
+
+- The manual's deploy pins pipelines v0.0.8 (`bc5f32f`), which serves
+  the site with a Content-Security-Policy; the manual has no inline
+  script or style, so the policy allows only the site itself.
+
 ## [0.0.6] - 2026-12-17
 
 ### Added
