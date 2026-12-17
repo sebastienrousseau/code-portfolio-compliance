@@ -74,8 +74,13 @@ uv tool install ~/Code/Private/Python/code-portfolio-compliance
 ```
 
 The installed command cannot find the workspace from its install location,
-so pass `--root ~/Code --output <dir>`. The repository is private and not
-published to PyPI.
+so pass `--root ~/Code --output <dir>`. The tool is not published to PyPI.
+
+The repository also carries recipes for a `.deb`, an `.rpm`, an Arch
+`PKGBUILD`, a Homebrew formula and a Nix expression, built and installed
+in CI; [docs/packaging.md](docs/packaging.md) lists them.
+[Repology](https://repology.org/project/code-portfolio-compliance/versions)
+tracks where it is packaged.
 
 ---
 
@@ -116,7 +121,9 @@ Everything lives in this repository.
 | Component | Purpose | Use case |
 | :--- | :--- | :--- |
 | [`tools/audit_compliance.py`](tools/audit_compliance.py) | Discovers repositories, reads declarations and the README template, runs the command line | Portfolio audit (`~/Code/AGENTS.md` §8) |
-| [`tools/compliance_checks.py`](tools/compliance_checks.py) | Evaluates the 24 signals: evidence, not-applicable reasons, one function per category | Called by the audit |
+| [`tools/compliance_checks.py`](tools/compliance_checks.py) | Evaluates the 24 signals, one category module at a time | Called by the audit |
+| [`tools/checks_c1.py`](tools/checks_c1.py) ... [`tools/checks_c8.py`](tools/checks_c8.py) | One module per matrix category, each returning its L1, L2 and L3 checks | Called by `compliance_checks.py` |
+| [`tools/checks_common.py`](tools/checks_common.py), [`tools/checks_applicability.py`](tools/checks_applicability.py) | The evidence read from a repository, and the reasons a check is `n/a` | Called by the category modules |
 | [`tools/compliance_report.py`](tools/compliance_report.py) | Writes the JSON, CSV, rewrite queue and Markdown reports | Called by the audit |
 | [`scripts/complexity_gate.py`](scripts/complexity_gate.py) | Enforces the per-function complexity ceilings against `complexity-baseline.json` | `make complexity`, CI |
 | [`scripts/readme_check.py`](scripts/readme_check.py) | Runs the audit's own README template check on this README | `make readme-check`, CI |
@@ -211,6 +218,13 @@ See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for methodology and full results.
   `tools/suite_rollout.py` stamps them, checks that every vendored copy is
   byte-identical, and copies them into a repository. See
   [`docs/SUITE-CONFORMANCE.md`](docs/SUITE-CONFORMANCE.md).
+- **Implementation plan, advisory.** Each repository's
+  `docs/IMPLEMENTATION-PLAN.md` is checked under C2 against the standards
+  template: its `<repository> - Plan` title, its 14 sections in order, an
+  `As of` date within 30 days, and depth by declared criticality. A family
+  member may carry a pointer to its lead's plan instead. The result is the
+  `plan` object in `audit.json`; it moves no score or tier yet. See
+  [`docs/PLAN-CHECK.md`](docs/PLAN-CHECK.md).
 - **Safe rewrite queue.** A repository is queued for a README rewrite only
   when its working tree is clean and it is not embedded in another
   repository, a fork or vendored code. A profile is never queued.
@@ -273,15 +287,21 @@ make check   # lint, complexity, advisories, tests, package build
 make demo    # re-render .github/demo.gif (needs vhs)
 make audit   # audit the workspace into reports/
 make suite-check  # every vendored suite conformance copy is identical
+make self-audit   # this repository reaches the tier it declares
 ```
 
 `make check` runs everything CI runs: ruff check and format, shellcheck,
 markdownlint, this README against the template, the complexity ratchet,
-pip-audit of the locked dev tools, pytest, and `uv build`. Functions must
+pip-audit of the locked dev tools, pytest under a line coverage floor
+(`scripts/coverage_gate.py`, no third-party coverage tool), the pydoc API
+documentation (`make api-docs`, into `build/api/`), the manual (`make
+manual`, into `build/site/`), and `uv build`. Functions must
 stay within cyclomatic 10, cognitive 15, Halstead difficulty 30 and 60
 lines, and files within 500 lines. Every function is within every ceiling,
 so `complexity-baseline.json` is empty; the gate fails on any new
-offender.
+offender. `make self-audit` runs the audit on this repository and fails
+below the tier `.compliance.yml` declares (L2); it is not part of
+`make check` until the audit finds the repository at L2.
 
 ---
 
@@ -299,10 +319,14 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 ## Documentation
 
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): modules, data flow and the check data model.
 - [`docs/POLICIES.md`](docs/POLICIES.md): versioning, supported Python, report schema.
+- [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md): every dependency, its pin, and the owner's approvals.
+- [`docs/packaging.md`](docs/packaging.md): the install contract and the distribution package recipes.
 - [`docs/COMPARISON.md`](docs/COMPARISON.md): why no comparison table exists.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md): how the one timing was taken.
 - [`docs/SUITE-CONFORMANCE.md`](docs/SUITE-CONFORMANCE.md): the canonical suite conformance files and their rollout.
+- [`docs/PLAN-CHECK.md`](docs/PLAN-CHECK.md): the advisory implementation plan check and the pointer format.
 - [`CHANGELOG.md`](CHANGELOG.md): every change by release.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md), [`AGENTS.md`](AGENTS.md): how to change the tool.
 - [`~/Code/AGENTS.md`](https://github.com/sebastienrousseau/standards/blob/main/AGENTS.md): the matrix this tool checks.
@@ -314,7 +338,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 Versions move by 0.0.1 a release (`v0.0.1`, `v0.0.2`, …). What other tools
 depend on is the report format, so:
 
-- **`audit.json`** carries `schema_version` (currently 2). Removing or
+- **`audit.json`** carries `schema_version` (currently 3). Removing or
   renaming a field, or changing a value's type, raises it and is listed as
   breaking in the CHANGELOG.
 - **A signal that changes what it accepts** is listed under **Changed**,

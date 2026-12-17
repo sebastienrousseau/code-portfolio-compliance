@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Build the sdist and the wheel from a published release's tag and attach
+# them, with their SHA-256 sums, to that release. The tag, title and notes
+# stay the maintainer's; this job only builds and uploads.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  assets:
+    name: Attach release assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # gh release upload attaches the assets to the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: make build
+        run: make build
+      # The pkg/ recipes download the package tarball from this release,
+      # and each recipe is rendered against it: attach both.
+      - name: make pkg, and the package tarball and recipes
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${TAG#v}"
+          make pkg SDIST="dist/code_portfolio_compliance-${version}.tar.gz"
+          cp "build/pkg/code-portfolio-compliance-${version}-unix.tar.gz" dist/
+          cp build/pkg/aur/PKGBUILD dist/PKGBUILD
+          cp build/pkg/aur/.SRCINFO dist/SRCINFO
+          cp build/pkg/brew/code-portfolio-compliance.rb build/pkg/rpm/code-portfolio-compliance.spec dist/
+          cp build/pkg/nix/package.nix dist/code-portfolio-compliance.nix
+      - name: Write SHA256SUMS
+        working-directory: dist
+        run: sha256sum -- * > SHA256SUMS
+      - name: Upload to the release (gh release upload)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "${TAG}" dist/* --repo "${GITHUB_REPOSITORY}"

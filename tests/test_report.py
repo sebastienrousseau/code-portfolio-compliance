@@ -36,7 +36,7 @@ def written(tmp_path):
 
 def test_json_holds_every_result(tmp_path):
     payload = json.loads((written(tmp_path) / "audit.json").read_text())
-    assert payload["schema_version"] == 2
+    assert payload["schema_version"] == 3
     assert payload["repositories"] == RESULTS
 
 

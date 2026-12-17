@@ -30,11 +30,11 @@ jobs:
           persist-credentials: false
           show-progress: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - name: make lint
+      - name: make lint (ruff, shellcheck, markdownlint, README template check)
         run: make lint
       - name: make complexity
         run: make complexity
-      - name: make deps-audit
+      - name: make deps-audit (pip-audit)
         run: make deps-audit
 
   test:
@@ -55,7 +55,118 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python }}
-      - name: make test
+      - name: make test (pytest under the coverage gate)
         run: make test
+      - name: make api-docs (pydoc, fails on an import error or warning)
+        run: make api-docs
+      - name: make manual (the static manual, standard library only)
+        run: make manual
       - name: make build
         run: make build
+
+  # The distribution packages (pkg/, docs/packaging.md), built from the
+  # rendered recipes and installed, as in sebastienrousseau/standards, with
+  # the same pinned actions and images.
+  packages-linux:
+    name: Packages build and install (deb, rpm, Arch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      FEDORA: fedora:44@sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e
+      ARCH: archlinux:latest@sha256:375a401bb3c6376b37f40b6dfa25067db37ec78d0b7af67ae6315f43a0184a9d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.13'
+      - name: make pkg
+        run: make pkg
+      - name: Debian package, installed with apt
+        run: |
+          root="$(echo build/pkg/deb/code-portfolio-compliance_*_all)"
+          dpkg-deb --root-owner-group --build "$root" "$root.deb"
+          sudo apt-get install -y "./$root.deb"
+          audit-compliance --help
+          dpkg -L code-portfolio-compliance
+          sudo apt-get remove -y code-portfolio-compliance
+      - name: RPM, built and installed on Fedora
+        run: |
+          docker run --rm -v "$PWD/build/pkg:/pkg" "$FEDORA" bash -euxc '
+            dnf -y -q install rpm-build
+            mkdir -p ~/rpmbuild/SOURCES && cp /pkg/*-unix.tar.gz ~/rpmbuild/SOURCES/
+            rpmbuild -bb /pkg/rpm/code-portfolio-compliance.spec
+            dnf -y -q install ~/rpmbuild/RPMS/noarch/code-portfolio-compliance-*.rpm
+            audit-compliance --help
+            rpm -ql code-portfolio-compliance'
+      - name: Arch package, built with makepkg and installed
+        run: |
+          docker run --rm -v "$PWD/build/pkg:/pkg" "$ARCH" bash -euxc '
+            pacman -Syu --noconfirm --needed -q base-devel git python
+            useradd -m builder
+            cp -r /pkg/aur /home/builder/aur && cp /pkg/*-unix.tar.gz /home/builder/aur/
+            chown -R builder /home/builder/aur
+            su builder -c "cd ~/aur && makepkg --noconfirm && makepkg --printsrcinfo > generated.SRCINFO"
+            diff -u /home/builder/aur/.SRCINFO /home/builder/aur/generated.SRCINFO
+            pacman -U --noconfirm /home/builder/aur/code-portfolio-compliance-*.pkg.tar.zst
+            audit-compliance --help'
+
+  packages-brew:
+    name: Homebrew formula, installed and tested
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.13'
+      - name: make pkg, with the tarball served from disk
+        run: make pkg URL_BASE="file://$PWD/build/pkg"
+      - name: brew install and brew test
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          brew tap-new --no-git local/pkgtest
+          cp build/pkg/brew/code-portfolio-compliance.rb "$(brew --repository)/Library/Taps/local/homebrew-pkgtest/Formula/"
+          brew install local/pkgtest/code-portfolio-compliance
+          brew test local/pkgtest/code-portfolio-compliance
+          audit-compliance --help
+
+  packages-nix:
+    name: Nix expression, built against nixpkgs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.13'
+      - name: make pkg
+        run: make pkg
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          # nixos-26.05, pinned by commit
+          nix_path: nixpkgs=https://github.com/NixOS/nixpkgs/archive/0dc498bfe49baeb18b0f9891e800b53bb2603193.tar.gz
+      - name: nix-build package.nix (from the sdist, tests included)
+        run: |
+          # This version's sdist is not on the release page before the tag;
+          # add it to the store under its hash so fetchurl finds it there.
+          nix-store --add-fixed sha256 build/pkg/sdist/code_portfolio_compliance-*.tar.gz
+          nix-build -E 'with import <nixpkgs> { }; callPackage ./build/pkg/nix/package.nix { }'
+          ./result/bin/audit-compliance --help
+      - name: nixfmt, as nixpkgs' CI requires
+        run: nix-shell -p nixfmt-rfc-style --run 'nixfmt --check build/pkg/nix/package.nix'

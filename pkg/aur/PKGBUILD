@@ -1,0 +1,17 @@
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+pkgname=code-portfolio-compliance
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Audit repositories against the portfolio compliance matrix'
+arch=('any')
+url='https://github.com/sebastienrousseau/code-portfolio-compliance'
+license=('MIT OR Apache-2.0')
+depends=('python' 'git')
+source=("@TARBALL@::@URL@")
+sha256sums=('@SHA256@')
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -d "$pkgdir/usr"
+  cp -a bin share "$pkgdir/usr/"
+}

@@ -13,12 +13,12 @@ MARKDOWNLINT ?= npx --yes markdownlint-cli2@0.24.0
 UV ?= uv run --locked --quiet
 SUITE_ROOT ?= $(HOME)/Code/Public
 
-.PHONY: help check lint readme-check complexity deps-audit test build demo audit baseline suite-check
+.PHONY: help check lint readme-check complexity deps-audit test api-docs manual build zipapp install uninstall pkg demo audit self-audit baseline suite-check
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
 
-check: lint complexity deps-audit test build ## The gate: lint, complexity, advisories, tests and a package build
+check: lint complexity deps-audit test api-docs manual build ## The gate: lint, complexity, advisories, tests, API docs, the manual and a package build
 
 lint: readme-check ## ruff check, ruff format --check, markdownlint and the README template check
 	$(UV) ruff check .
@@ -35,17 +35,60 @@ complexity: ## Per-function ceilings against complexity-baseline.json
 deps-audit: ## pip-audit the locked dependencies against known advisories
 	uv export --locked --quiet --no-hashes --no-emit-project --format requirements-txt | uvx --quiet pip-audit@2.10.1 --strict -r /dev/stdin
 
-test: ## pytest
-	$(UV) pytest -q
+test: ## pytest under the coverage gate: tools/ line coverage at or above its floor
+	$(UV) python scripts/coverage_gate.py -q
+
+api-docs: ## pydoc HTML for every module in tools/ and scripts/ into build/api/; fails on an import error or warning
+	$(UV) python scripts/api_docs.py build/api
+
+manual: ## The static manual (docs/*.md, the API, a 404 page) into build/site/; standard library only, no uv needed
+	python3 scripts/build_manual.py build/site
 
 build: ## Build the sdist and wheel into dist/
 	uv build --quiet
+
+zipapp: ## The single-file audit-compliance command, build/audit-compliance (standard library only)
+	python3 scripts/build_zipapp.py --out build/audit-compliance
+
+# The install contract the distribution packages build on:
+#   make install                      to /usr/local
+#   make DESTDIR=/tmp/stage install   staged, for packagers
+PREFIX  ?= /usr/local
+BINDIR  ?= $(PREFIX)/bin
+VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
+
+install: zipapp ## Install audit-compliance under DESTDIR/PREFIX
+	install -d $(DESTDIR)$(BINDIR)
+	install -m 755 build/audit-compliance $(DESTDIR)$(BINDIR)/audit-compliance
+
+uninstall: ## Remove what install put under DESTDIR/PREFIX
+	rm -f $(DESTDIR)$(BINDIR)/audit-compliance
+
+# The packages' inputs (scripts/pkg.py): the installed tree with the
+# licences, packed as code-portfolio-compliance-<v>-unix.tar.gz, and the
+# recipes in pkg/ rendered against it and the sdist (SDIST=, or built here),
+# in build/pkg. URL_BASE= serves the tarball from elsewhere (CI: file://).
+PKG_STAGE := build/pkg/stage
+
+pkg: DESTDIR = $(PKG_STAGE)
+pkg: PREFIX = /code-portfolio-compliance-$(VERSION)
+pkg: ## Package tarball, deb root, rpm spec, PKGBUILD, Homebrew formula, Nix expression into build/pkg/
+	rm -rf build/pkg
+	$(MAKE) --no-print-directory install DESTDIR=$(DESTDIR) PREFIX=$(PREFIX)
+	install -d $(PKG_STAGE)$(PREFIX)/share/licenses/code-portfolio-compliance
+	install -m 644 LICENSE-APACHE LICENSE-MIT $(PKG_STAGE)$(PREFIX)/share/licenses/code-portfolio-compliance/
+	$(if $(SDIST),,uv build --quiet --sdist --out-dir build/pkg/sdist)
+	python3 scripts/pkg.py --stage $(PKG_STAGE) --out build/pkg $(if $(URL_BASE),--url-base $(URL_BASE)) \
+	  --sdist $(or $(SDIST),build/pkg/sdist/code_portfolio_compliance-$(VERSION).tar.gz)
 
 demo: ## Re-render .github/demo.gif from .github/demo.tape (needs vhs)
 	vhs .github/demo.tape
 
 audit: ## Audit the workspace and regenerate reports/ (never edit them by hand)
 	python3 tools/audit_compliance.py
+
+self-audit: ## The audit run on this repository; fails below the tier .compliance.yml declares (not in check yet)
+	$(UV) python scripts/self_audit.py
 
 suite-check: ## Every vendored suite conformance copy under SUITE_ROOT matches suite_conformance/ (needs the workspace; not in CI)
 	$(UV) python tools/suite_rollout.py check $(SUITE_ROOT)

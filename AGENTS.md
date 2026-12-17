@@ -47,7 +47,9 @@ make check
 ```
 
 It runs lint (ruff, shellcheck, markdownlint, the README template check),
-the complexity ratchet, pip-audit, pytest and `uv build`, as CI does.
+the complexity ratchet, pip-audit, pytest under the coverage floor
+(`scripts/coverage_gate.py`), the pydoc API docs (`make api-docs`) and
+`uv build`, as CI does.
 `make suite-check` compares every vendored suite conformance copy under
 `~/Code/Public` with the canonical one; it needs the workspace, so CI
 does not run it.

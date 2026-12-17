@@ -1,0 +1,13 @@
+Package: code-portfolio-compliance
+Version: @VERSION@-1
+Architecture: all
+Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+Depends: python3 (>= 3.12), git
+Section: devel
+Priority: optional
+Homepage: https://github.com/sebastienrousseau/code-portfolio-compliance
+Description: audit repositories against the portfolio compliance matrix
+ audit-compliance reads every repository under a workspace, scores each
+ against the 24 signals of the portfolio compliance matrix (eight
+ categories at three tiers), and writes Markdown, CSV and JSON reports.
+ It only reads the repositories it audits.

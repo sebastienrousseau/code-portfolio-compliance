@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
 # The compliance tier this repository targets (~/Code/AGENTS.md §5.1).
-# A private, single-owner internal tool: the Foundation tier.
+# A public tool: the Public Standard tier (standards plan item P0.9).
+# `make self-audit` fails while the audit finds it below this tier.
 # L3 and criticality "core" are only ever declared explicitly by the owner.
-tier: L1
+tier: L2
 criticality: incubator
 owner: sebastienrousseau
