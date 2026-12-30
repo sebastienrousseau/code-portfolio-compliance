@@ -6,7 +6,7 @@ gate that combines a check's parts, and the evidence read from a repository."""
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -95,7 +95,7 @@ REQ = ""  # a gate part that is always applicable
 
 # Tools that build API documentation from the code, per ecosystem. pydoc is
 # Python's own: "API docs build cleanly" (C6.L2) needs no third-party tool.
-API_DOC_TOOLS = ("rustdoc", "cargo doc", "sphinx", "mkdocs", "typedoc", "pkgsite", "pydoc")
+API_DOC_TOOLS = ("rustdoc", "cargo doc", "sphinx", "mkdocs", "typedoc", "pkgsite", "pydoc", "docc ", "generate-documentation")
 
 
 @dataclass(frozen=True)
@@ -105,7 +105,7 @@ class Evidence:
     repo: Path
     text: str  # corpus(): README, manifests and workflows, lowercased
     readme: str
-    workflows: str  # every workflow file, lowercased
+    workflows: str  # every workflow file and what it runs through make, lowercased
     workflow_names: str
     has_workflows: bool
 
@@ -125,13 +125,14 @@ class Evidence:
         return has_any_term(self.workflows + self.text, terms)
 
 
-def gather_evidence(repo: Path, text: str) -> Evidence:
+def gather_evidence(repo: Path, text: str, behind_make: Callable[[Path, str], str]) -> Evidence:
     workflow_paths = paths_matching(repo, [".github/workflows/*.yml", ".github/workflows/*.yaml"])
+    workflows = "\n".join(read_text(path) for path in workflow_paths)
     return Evidence(
         repo=repo,
         text=text,
         readme=read_text(repo / "README.md"),
-        workflows="\n".join(read_text(path) for path in workflow_paths).lower(),
+        workflows=f"{workflows}\n{behind_make(repo, workflows)}".lower(),
         workflow_names=" ".join(path.name.lower() for path in workflow_paths),
         has_workflows=bool(workflow_paths),
     )

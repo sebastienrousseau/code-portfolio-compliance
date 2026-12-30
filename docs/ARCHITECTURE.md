@@ -29,6 +29,9 @@ discover_repositories ─▶ audit_repository (one per repository) ─▶ write_
 | `tools/audit_compliance.py` | The command line, repository discovery, the `.compliance.yml` declaration, the README template check, tier and score arithmetic, and one result per repository |
 | `tools/compliance_checks.py` | `checks_for`: runs the eight category modules in order and returns the 24 checks |
 | `tools/checks_common.py` | `Check` (pass, evidence, not-applicable reason), `gate` (a check made of parts), `Evidence` (the files read from one repository) and the file and git readers |
+| `tools/checks_make.py` | The recipes, prerequisites and scripts a workflow reaches through `make`, so a check run that way is seen |
+| `tools/checks_site.py` | Whether a repository is a static website, and whether a family's site serves another member's manual |
+| `tools/checks_swift.py` | What a `Package.swift` declares: executable targets, whether they read arguments, a library product, whose packages it uses |
 | `tools/checks_applicability.py` | `Applicability`: the reason, per kind of subject, that a check does not apply (no program, no package, no dependencies, no public API, no feature flags, a GitHub profile) |
 | `tools/checks_c1.py` ... `tools/checks_c8.py` | One function per matrix category, returning its L1, L2 and L3 checks; `checks_c2.py` also holds the advisory plan check |
 | `tools/compliance_report.py` | `audit.json`, `audit.csv`, `rewrite-queue.txt` and the Markdown summary |

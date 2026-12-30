@@ -36,7 +36,16 @@ def _load_sibling(name: str):
 
 # In dependency order: under -I each module's own sibling imports are then
 # found in sys.modules, where _load_sibling put the modules before it.
-SIBLINGS = ("checks_common", "checks_applicability", *(f"checks_c{n}" for n in range(1, 9)), "compliance_checks", "compliance_report")
+SIBLINGS = (
+    "checks_common",
+    "checks_make",
+    "checks_site",
+    "checks_swift",
+    "checks_applicability",
+    *(f"checks_c{n}" for n in range(1, 9)),
+    "compliance_checks",
+    "compliance_report",
+)
 _modules = {name: _load_sibling(name) for name in SIBLINGS}
 _checks = _modules["compliance_checks"]
 write_reports = _modules["compliance_report"].write_reports
@@ -135,7 +144,11 @@ def infer_ecosystem(repo: Path) -> str:
 
 
 def parse_declaration(repo: Path, relative: str) -> tuple[str, str, str]:
-    declaration = read_text(repo / ".compliance.yml", 32_000)
+    return declaration_from_text(read_text(repo / ".compliance.yml", 32_000), relative)
+
+
+def declaration_from_text(declaration: str, relative: str) -> tuple[str, str, str]:
+    """Tier, criticality and owner from a `.compliance.yml` text, with defaults."""
     values: dict[str, str] = {}
     for key in ("tier", "criticality", "owner"):
         match = re.search(rf"(?m)^\s*{key}\s*:\s*['\"]?([^#'\"\n]+)", declaration)

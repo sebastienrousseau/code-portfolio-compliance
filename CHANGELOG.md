@@ -9,11 +9,46 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
 
 ## [Unreleased]
 
+### Added
+
+- Swift packages are read as packages (`tools/checks_swift.py`). An
+  executable target is a program, one that never reads the command line has
+  nothing to complete, and a package with no library product has no public
+  API. `Package.resolved` counts as a lockfile, DocC as API docs and
+  `swift package diagnose-api-breaking-changes` as the API-breakage check.
+  A package that uses only its owner's packages still needs the lockfile,
+  not the advisory audit.
+- Checks a workflow runs through `make` are seen (`tools/checks_make.py`):
+  the recipes of the targets it calls, their prerequisites, and the
+  repository's own scripts they start. A target no workflow calls, and a
+  comment, are not evidence.
+- A static website on Workers static assets is read as one
+  (`tools/checks_site.py`). Completions, man pages, static binaries,
+  packages, an OS matrix, API checks and fuzzing do not apply to it. Links,
+  test coverage, a lockfile, signing keys, provenance and Scorecard do.
+- A member's manual counts when the family's site, in the same workspace,
+  has the page its README links to and a workflow that deploys it.
+- Fuzzing for the text the audit reads from other repositories: the
+  `.compliance.yml` declaration parser (now `declaration_from_text`, a
+  pure function) and the README template checks. `make fuzz-atheris` runs
+  Atheris on `fuzz/targets.py`; `make test` replays the committed corpus
+  (`fuzz/corpus/`) without it. 300,000 runs found no failure. Clears
+  Scorecard's Fuzzing alert.
+
 ### Changed
 
 - The manual's deploy pins pipelines v0.0.8 (`bc5f32f`), which serves
   the site with a Content-Security-Policy; the manual has no inline
   script or style, so the policy allows only the site itself.
+
+### Fixed
+
+- `.devcontainer/` and `.clusterfuzzlite/` Dockerfiles no longer count as
+  shipped programs: they build a development or fuzzing environment.
+- A workspace crate with `publish = false` that no release workflow names
+  no longer counts as a shipped program.
+- A repository that ships no program is no longer asked for static
+  binaries. Signing, provenance and the SBOM are still asked for.
 
 ## [0.0.6] - 2026-12-17
 

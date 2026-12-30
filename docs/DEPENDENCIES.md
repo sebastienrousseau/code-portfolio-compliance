@@ -19,6 +19,7 @@ dependency. A new one needs the owner's approval by name, recorded here
 | hatchling | build | 1.33.0 | `pyproject.toml` |
 | markdownlint-cli2 | tool | 0.24.0 | `Makefile` (`npx`) |
 | pip-audit | tool | 2.10.1 | `Makefile` (`uvx`) |
+| atheris | fuzz engine (never runtime, never in `uv.lock`) | 3.1.0 | `Makefile` (`make fuzz-atheris`, `uv run --with`) |
 | gitleaks | tool | 8.30.1, SHA-256 checked | `.github/workflows/secret-scan.yml` |
 | `actions/checkout` | GitHub Action | `3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1) | every workflow |
 | `astral-sh/setup-uv` | GitHub Action | `36300bab3f61b84e19f32b6bd26b7897f3c7e951` (v10.4.2) | `ci.yml`, `release.yml` |
@@ -31,6 +32,16 @@ dependency. A new one needs the owner's approval by name, recorded here
 | `sebastienrousseau/pipelines` `docs.yml` | reusable workflow (the owner's) | `bc5f32fbf640915cb3fb56a9cf907f308f80fcc6` (v0.0.8) | `docs.yml` |
 
 ## Approvals
+
+### 2026-12-17: Atheris, fuzz-only
+
+- **Approved:** Atheris is approved for every repository as a fuzz-only
+  engine (`~/Code/AGENTS.md` section 6.1); this repository records that it
+  uses it. It runs only in `make fuzz-atheris`, from `uv run --with`, so
+  it never enters `uv.lock` or the package.
+- **Why:** the audit parses `.compliance.yml` and README text from
+  repositories it does not control, and Scorecard's Fuzzing check (alert
+  #2) found no fuzzer.
 
 ### 2026-12-16: OpenSSF Scorecard actions
 
