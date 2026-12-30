@@ -18,6 +18,7 @@ from checks_c6 import ci_checks
 from checks_c7 import supply_chain_checks
 from checks_c8 import community_checks
 from checks_common import SKIP_DIRS, Check, exists_any, gather_evidence, git_output, has_any_term, has_terms, paths_matching, read_text
+from checks_make import commands_behind_make
 
 __all__ = [
     "SKIP_DIRS",
@@ -48,7 +49,7 @@ CATEGORIES = (
 
 def checks_for(repo: Path, text: str) -> dict[str, Check]:
     """The 24 checks for one repository, in C1.L1 ... C8.L3 order."""
-    evidence = gather_evidence(repo, text)
+    evidence = gather_evidence(repo, text, commands_behind_make)
     na = applicability(repo)
     checks: dict[str, Check] = {}
     for category in CATEGORIES:

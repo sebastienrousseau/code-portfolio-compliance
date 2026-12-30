@@ -11,6 +11,7 @@ from pathlib import Path
 
 from checks_applicability import Applicability
 from checks_common import API_DOC_TOOLS, REQ, Check, Evidence, gate, paths_matching, read_text
+from checks_site import manual_on_family_site
 
 MANUAL_DEPLOY = ("pages", "mkdocs", "mdbook", "sphinx", "docusaurus", "vitepress", "hugo", "host: cloudflare", "wrangler")
 
@@ -21,11 +22,11 @@ def documentation_checks(ev: Evidence, na: Applicability) -> dict[str, Check]:
     architecture = ev.exists("ARCHITECTURE.md", "docs/ARCHITECTURE.md", "doc/ARCHITECTURE.md")
     # Websites run on Cloudflare Workers static assets (the owner's rule), so
     # a Workers deploy, direct or through pipelines' docs.yml, counts.
-    manual_deploy = docs_dir and ev.in_workflows(*MANUAL_DEPLOY)
+    manual_deploy = docs_dir and (ev.in_workflows(*MANUAL_DEPLOY) or manual_on_family_site(ev.repo, ev.readme))
     adr = any(ev.is_dir(name) for name in ("docs/adr", "docs/adrs", "doc/adr"))
     migration_globs = ["MIGRATION*.md", "docs/*MIGRATION*.md", "doc/*MIGRATION*.md", "docs/migrating/*.md", "docs/migration/*.md"]
     migration = bool(paths_matching(ev.repo, migration_globs))
-    link_check = ev.in_workflows("lychee", "linkcheck", "link-check", "markdown-link-check")
+    link_check = ev.in_workflows("lychee", "linkcheck", "link-check", "markdown-link-check", "check-links", "check-doc-links")
     api_docs = ev.in_workflows(*API_DOC_TOOLS)
     strict_api_docs = api_docs and ev.in_workflows("warnings", "-d warnings", "deny(warnings)", "missing_docs")
     return {

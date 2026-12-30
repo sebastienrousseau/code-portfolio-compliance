@@ -36,7 +36,16 @@ def _load_sibling(name: str):
 
 # In dependency order: under -I each module's own sibling imports are then
 # found in sys.modules, where _load_sibling put the modules before it.
-SIBLINGS = ("checks_common", "checks_applicability", *(f"checks_c{n}" for n in range(1, 9)), "compliance_checks", "compliance_report")
+SIBLINGS = (
+    "checks_common",
+    "checks_make",
+    "checks_site",
+    "checks_swift",
+    "checks_applicability",
+    *(f"checks_c{n}" for n in range(1, 9)),
+    "compliance_checks",
+    "compliance_report",
+)
 _modules = {name: _load_sibling(name) for name in SIBLINGS}
 _checks = _modules["compliance_checks"]
 write_reports = _modules["compliance_report"].write_reports
