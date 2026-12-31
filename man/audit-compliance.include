@@ -1,0 +1,78 @@
+[=SYNOPSIS]
+.B audit\-compliance
+.RB [ \-h ]
+.RB [ \-\-version ]
+.RB [ \-\-root
+.IR ROOT ]
+.RB [ \-\-output
+.IR OUTPUT ]
+.RB [ \-\-roots
+.RI [ ROOTS ...]]
+
+[>DESCRIPTION]
+.\" SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+.\" SPDX-License-Identifier: MIT OR Apache-2.0
+.\" What the argument parser cannot say. `make man` joins the two.
+audit\-compliance looks for every git repository below a workspace, checks each
+against the 24 signals of the portfolio compliance matrix, and writes what it
+found as Markdown, CSV and JSON.
+It only reads the repositories, and it needs no network.
+.PP
+
+/^\.SH OPTIONS$/
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+show this help message and exit
+
+[=EXIT STATUS]
+.TP
+.B 0
+The reports were written.
+This says nothing about the repositories: a repository that fails a check does
+not change the status.
+.TP
+.B 1
+The reports could not be written.
+.TP
+.B 2
+The command line is wrong, or no workspace was found and \fB\-\-root\fR is
+missing.
+
+[=FILES]
+In the folder that \fB\-\-output\fR names, replacing older reports:
+.TP
+.I audit.json
+All results.
+.TP
+.I audit.csv
+One line for each repository.
+.TP
+.I README.md
+The report to read.
+.TP
+.I rewrite\-queue.txt
+The paths of the repositories to repair.
+
+[=EXAMPLES]
+Audit all repositories of a workspace:
+.PP
+.RS 4
+.EX
+audit\-compliance \-\-root ~/Code \-\-output ~/reports
+.EE
+.RE
+.PP
+Look only at the folders Public and Work in it:
+.PP
+.RS 4
+.EX
+audit\-compliance \-\-root ~/Code \-\-output ~/reports \-\-roots Public Work
+.EE
+.RE
+
+[=REPORTING BUGS]
+.UR https://github.com/sebastienrousseau/code\-portfolio\-compliance/issues
+.UE
+
+[=SEE ALSO]
+.BR git (1)

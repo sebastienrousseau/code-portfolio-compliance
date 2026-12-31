@@ -10,11 +10,13 @@ For anyone packaging the `audit-compliance` command.
 - **Toolchain**: Python 3.12 or later and `git`. No runtime dependencies.
 - **Build**: `uv build` (hatchling) produces the wheel and sdist, which
   each release attaches.
-- **Install**: `make DESTDIR=<stage> PREFIX=/usr install` installs one
-  executable file, `bin/audit-compliance`: a zipapp of the modules the
+- **Install**: `make DESTDIR=<stage> PREFIX=/usr install` installs the
+  manual page, `share/man/man1/audit-compliance.1`, and one executable
+  file, `bin/audit-compliance`: a zipapp of the modules the
   wheel ships, built with the standard library (`make zipapp`,
   `scripts/build_zipapp.py`). Two builds of one commit are byte-identical.
-  There is no manpage or shell completion yet.
+  The page is built from the argument parser (`make man`) and committed.
+  There is no shell completion yet.
 - **Running it**: an installed command cannot find the workspace from its
   install location, so pass `--root <workspace> --output <dir>`.
 

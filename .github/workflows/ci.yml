@@ -57,6 +57,13 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: make test (pytest under the coverage gate)
         run: make test
+      - name: make man-check, and an install that brings and takes the page
+        run: |
+          make man-check
+          make install DESTDIR="$PWD/build/stage" PREFIX=/usr
+          test -s build/stage/usr/share/man/man1/audit-compliance.1
+          make uninstall DESTDIR="$PWD/build/stage" PREFIX=/usr
+          test -z "$(find build/stage -type f)"
       - name: make api-docs (pydoc, fails on an import error or warning)
         run: make api-docs
       - name: make manual (the static manual, standard library only)
@@ -92,7 +99,7 @@ jobs:
           dpkg-deb --root-owner-group --build "$root" "$root.deb"
           sudo apt-get install -y "./$root.deb"
           audit-compliance --help
-          dpkg -L code-portfolio-compliance
+          dpkg -L code-portfolio-compliance | grep man1/audit-compliance.1
           sudo apt-get remove -y code-portfolio-compliance
       - name: RPM, built and installed on Fedora
         run: |
@@ -102,7 +109,7 @@ jobs:
             rpmbuild -bb /pkg/rpm/code-portfolio-compliance.spec
             dnf -y -q install ~/rpmbuild/RPMS/noarch/code-portfolio-compliance-*.rpm
             audit-compliance --help
-            rpm -ql code-portfolio-compliance'
+            rpm -ql code-portfolio-compliance | grep man1/audit-compliance.1'
       - name: Arch package, built with makepkg and installed
         run: |
           docker run --rm -v "$PWD/build/pkg:/pkg" "$ARCH" bash -euxc '
@@ -168,5 +175,6 @@ jobs:
           nix-store --add-fixed sha256 build/pkg/sdist/code_portfolio_compliance-*.tar.gz
           nix-build -E 'with import <nixpkgs> { }; callPackage ./build/pkg/nix/package.nix { }'
           ./result/bin/audit-compliance --help
+          ls result/share/man/man1/audit-compliance.1*
       - name: nixfmt, as nixpkgs' CI requires
         run: nix-shell -p nixfmt-rfc-style --run 'nixfmt --check build/pkg/nix/package.nix'

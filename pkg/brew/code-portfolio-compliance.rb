@@ -12,6 +12,7 @@ class CodePortfolioCompliance < Formula
   def install
     rewrite_shebang detected_python_shebang, "bin/audit-compliance"
     bin.install "bin/audit-compliance"
+    man1.install "share/man/man1/audit-compliance.1"
   end
 
   test do
