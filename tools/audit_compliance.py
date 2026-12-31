@@ -20,6 +20,8 @@ from collections.abc import Iterable
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+__version__ = "0.0.7"  # the version in pyproject.toml; a test compares them
+
 
 def _load_sibling(name: str):
     """Import a module that sits next to this script, also under ``python -I`` (no script dir on sys.path)."""
@@ -288,13 +290,24 @@ def audit_repository(repo: Path, root: Path, repo_set: set[Path], today: date | 
     }
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    script_path = Path(__file__).resolve()
+def build_parser() -> argparse.ArgumentParser:
+    """The command line; `make man` builds the manual page from it."""
+    parser = argparse.ArgumentParser(prog="audit-compliance", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--root", type=Path, default=None, help="workspace root (default: the nearest parent holding Forks, Private, Public and Work)")
-    parser.add_argument("--output", type=Path, default=None)
-    parser.add_argument("--roots", nargs="*", default=["Public", "Private", "Work", "Forks"])
+    parser.add_argument(
+        "--output", type=Path, default=None, help="folder for the reports (default: reports beside the folder of this program; name one when it is installed)"
+    )
+    parser.add_argument(
+        "--roots", nargs="*", default=["Public", "Private", "Work", "Forks"], help="folders in the workspace to look into (default: Public Private Work Forks)"
+    )
+    return parser
+
+
+def main() -> int:
+    parser = build_parser()
     args = parser.parse_args()
+    script_path = Path(__file__).resolve()
 
     try:
         root = (args.root or find_workspace_root(script_path.parent)).resolve()

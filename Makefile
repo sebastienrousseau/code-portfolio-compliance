@@ -13,12 +13,12 @@ MARKDOWNLINT ?= npx --yes markdownlint-cli2@0.24.0
 UV ?= uv run --locked --quiet
 SUITE_ROOT ?= $(HOME)/Code/Public
 
-.PHONY: help check lint readme-check complexity deps-audit test fuzz-atheris api-docs manual build zipapp install uninstall pkg demo audit self-audit baseline suite-check
+.PHONY: help check lint readme-check complexity deps-audit test fuzz-atheris api-docs manual build zipapp man man-check install uninstall pkg demo audit self-audit baseline suite-check
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
 
-check: lint complexity deps-audit test api-docs manual build ## The gate: lint, complexity, advisories, tests, API docs, the manual and a package build
+check: lint complexity deps-audit test man-check api-docs manual build ## The gate: lint, complexity, advisories, tests, the manual page, API docs, the manual and a package build
 
 lint: readme-check ## ruff check, ruff format --check, markdownlint and the README template check
 	$(UV) ruff check .
@@ -55,19 +55,47 @@ build: ## Build the sdist and wheel into dist/
 zipapp: ## The single-file audit-compliance command, build/audit-compliance (standard library only)
 	python3 scripts/build_zipapp.py --out build/audit-compliance
 
+# The manual page is built from the argument parser and
+# man/audit-compliance.include. It is committed, so that the wheel and
+# `make install` need no tool for it. MAN_EPOCH is the day its text last
+# changed, 2026-12-31, in seconds.
+MAN_EPOCH := 1798675200
+MAN_PAGE  := man/audit-compliance.1
+
+man: ## Build the manual page man/audit-compliance.1
+	SOURCE_DATE_EPOCH=$(MAN_EPOCH) COLUMNS=80 PYTHONPATH=tools \
+	  $(UV) python -c 'from argparse_manpage.cli import main; main()' \
+	  --module audit_compliance --function build_parser --prog audit-compliance \
+	  --project-name audit-compliance --version $(VERSION) \
+	  --description "audit repositories against the portfolio compliance matrix" \
+	  --manual-title "audit-compliance manual" --author "Sebastien Rousseau" \
+	  --url https://github.com/sebastienrousseau/code-portfolio-compliance \
+	  --include man/audit-compliance.include --output $(MAN_PAGE)
+
+man-check: ## Fail when the manual page is out of date or man finds a fault
+	mkdir -p build
+	$(MAKE) --no-print-directory man MAN_PAGE=build/audit-compliance.1
+	diff -u man/audit-compliance.1 build/audit-compliance.1
+	@if ! man --version 2>/dev/null | grep -q '^man 2'; then \
+	  echo "man-check: no man-db here, so the faults man finds are left to CI"; exit 0; fi; \
+	said="$$(man --warnings -E UTF-8 -l -Tutf8 -Z man/audit-compliance.1 2>&1 >/dev/null)"; \
+	test -z "$$said" || { echo "$$said"; exit 1; }
+
 # The install contract the distribution packages build on:
 #   make install                      to /usr/local
 #   make DESTDIR=/tmp/stage install   staged, for packagers
 PREFIX  ?= /usr/local
 BINDIR  ?= $(PREFIX)/bin
+MANDIR  ?= $(PREFIX)/share/man
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
 
-install: zipapp ## Install audit-compliance under DESTDIR/PREFIX
-	install -d $(DESTDIR)$(BINDIR)
+install: zipapp ## Install audit-compliance and its manual page under DESTDIR/PREFIX
+	install -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(MANDIR)/man1
+	install -m 644 man/audit-compliance.1 $(DESTDIR)$(MANDIR)/man1/audit-compliance.1
 	install -m 755 build/audit-compliance $(DESTDIR)$(BINDIR)/audit-compliance
 
 uninstall: ## Remove what install put under DESTDIR/PREFIX
-	rm -f $(DESTDIR)$(BINDIR)/audit-compliance
+	rm -f $(DESTDIR)$(BINDIR)/audit-compliance $(DESTDIR)$(MANDIR)/man1/audit-compliance.1
 
 # The packages' inputs (scripts/pkg.py): the installed tree with the
 # licences, packed as code-portfolio-compliance-<v>-unix.tar.gz, and the

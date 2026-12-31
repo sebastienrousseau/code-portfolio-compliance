@@ -28,3 +28,4 @@ rm -rf %{buildroot}%{_datadir}/licenses
 %files
 %license share/licenses/code-portfolio-compliance/LICENSE-APACHE share/licenses/code-portfolio-compliance/LICENSE-MIT
 %{_bindir}/audit-compliance
+%{_mandir}/man1/audit-compliance.1*

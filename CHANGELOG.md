@@ -9,8 +9,15 @@ by 0.0.1 a release (see [docs/POLICIES.md](docs/POLICIES.md)).
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-31
+
 ### Added
 
+- A manual page, `audit-compliance(1)`. `make man` builds it from the
+  argument parser, a test compares it with `--help` both ways, and
+  `make man-check` fails when it is out of date or `man` finds a fault. The
+  wheel, `make install` and every package install it.
+- `--version`, and a help text for `--output` and `--roots`.
 - Swift packages are read as packages (`tools/checks_swift.py`). An
   executable target is a program, one that never reads the command line has
   nothing to complete, and a package with no library product has no public
@@ -332,7 +339,8 @@ First versioned release of the audit tool, previously an unversioned script.
   with `--root` given. The default root is now resolved only when needed,
   and a missing workspace is a usage error that names `--root`.
 
-[Unreleased]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.6...HEAD
+[Unreleased]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.7...HEAD
+[0.0.7]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/sebastienrousseau/code-portfolio-compliance/compare/v0.0.3...v0.0.4
